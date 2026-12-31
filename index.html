@@ -106,6 +106,27 @@
     .scenario p { font-size: 10px; color: var(--muted); margin: 0; min-height: 32px; }
     .scenario pre { margin: 0; background: #202842; color: #dce2f5; font: 9px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 11px 13px; overflow-x: auto; }
     .scenario pre .comment { color: #8e9bb8; }
+    .control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .control-card { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 15px; }
+    .control-card h3 { font-size: 11px; margin: 0 0 4px; }
+    .control-card > p { font-size: 10px; color: var(--muted); margin: 0 0 12px; }
+    .control-demo { min-height: 36px; display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .control-label { display: inline-flex; align-items: center; gap: 6px; color: #526078; font-size: 10px; cursor: pointer; }
+    .control-label input { accent-color: var(--blue); }
+    .control-select { border: 1px solid #e2e7f0; border-radius: 7px; background: #fff; color: var(--ink); padding: 7px 9px; font-size: 10px; }
+    .range-value { min-width: 24px; color: var(--blue); font-size: 10px; font-weight: 750; }
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+    .tab-button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 7px 10px; color: #78849b; font-size: 10px; }
+    .tab-button[aria-selected="true"] { border-color: var(--blue); color: var(--blue); font-weight: 750; }
+    .tab-panel { padding: 10px 2px 2px; color: #69758b; font-size: 10px; }
+    .drop-zone { border: 1px dashed #cbd3e3; border-radius: 8px; padding: 10px; color: #738098; font-size: 10px; text-align: center; flex: 1 1 120px; }
+    .drop-zone.drag-over { border-color: var(--blue); background: #f0f3ff; color: var(--blue); }
+    .draggable-item { border-radius: 7px; background: #f0f3ff; color: var(--blue); padding: 7px 9px; font-size: 10px; cursor: grab; }
+    .inline-status { color: #718098; font-size: 10px; }
+    .demo-dialog { width: min(390px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 13px; padding: 22px; color: var(--ink); box-shadow: var(--shadow); }
+    .demo-dialog::backdrop { background: #17233c66; backdrop-filter: blur(2px); }
+    .demo-dialog h3 { margin: 0 0 7px; font-size: 15px; }
+    .demo-dialog p { margin: 0 0 16px; color: var(--muted); font-size: 11px; }
     .email-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 15px; }
     .email-panel { padding: 0; }
     .email-form { padding: 19px; }
@@ -143,6 +164,7 @@
       .shell { grid-template-columns: 190px minmax(0, 1fr); }
       .sidebar { padding-inline: 12px; }
       .scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .control-grid { grid-template-columns: 1fr; }
       .email-wrap { grid-template-columns: 1fr; }
       .email-aside { display: flex; align-items: center; gap: 11px; }
       .email-aside .aside-icon { margin: 0; flex: 0 0 auto; }
@@ -164,6 +186,7 @@
       .hero-stats { gap: 14px; flex-wrap: wrap; }
       .locator-grid, .lab-layout { grid-template-columns: 1fr; }
       .scenarios { grid-template-columns: 1fr; }
+      .control-grid { grid-template-columns: 1fr; }
       .scenario p { min-height: 0; }
       .section-head { align-items: start; }
       .text-link { padding-top: 4px; }
@@ -186,6 +209,7 @@
       <a class="nav-link" href="#locators"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4M8 11h5M10.5 8.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Locators</a>
       <a class="nav-link" href="#try-it"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5 3.5 12 8 19M16 5l4.5 7-4.5 7M14 4l-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Interactive lab</a>
       <a class="nav-link" href="#scenarios"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7.5 9 2 2-2 2M12 13h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Scenarios</a>
+      <a class="nav-link" href="#controls"><svg viewBox="0 0 24 24" fill="none"><path d="M5 6h14M5 12h14M5 18h14M9 4v4m7 2v4m-5 2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>All controls</a>
       <a class="nav-link" href="#email"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Email demo</a>
       <div class="sidebar-note"><strong>Built for reliable tests</strong><p>Prefer user-facing locators. They’re resilient, accessible, and closer to how people use your app.</p></div>
     </aside>
@@ -284,9 +308,116 @@
         </div>
       </section>
 
+      <section class="section" id="controls">
+        <div class="section-head"><div><h2>Interactive elements &amp; browser events</h2><p>Real controls to practice selecting, changing, and asserting browser state.</p></div></div>
+        <div class="control-grid">
+          <article class="control-card">
+            <h3>Radio buttons</h3><p>Choose exactly one plan in this group.</p>
+            <div class="control-demo" role="radiogroup" aria-label="Plan">
+              <label class="control-label"><input type="radio" name="plan" value="starter" checked> Starter</label>
+              <label class="control-label"><input type="radio" name="plan" value="pro"> Pro</label>
+              <label class="control-label"><input type="radio" name="plan" value="team"> Team</label>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Checkboxes</h3><p>Toggle individual options and verify checked state.</p>
+            <div class="control-demo">
+              <label class="control-label"><input id="updates-check" type="checkbox"> Product updates</label>
+              <label class="control-label"><input id="terms-check" type="checkbox"> Accept terms</label>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Range slider</h3><p>Move the slider and watch its accessible value update.</p>
+            <div class="control-demo">
+              <label class="control-label" for="volume-range">Volume</label>
+              <input id="volume-range" type="range" min="0" max="100" value="35" aria-label="Volume">
+              <output class="range-value" id="volume-output" for="volume-range">35</output>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Tabs</h3><p>Keyboard-accessible tab list with changing panel content.</p>
+            <div class="tabs" role="tablist" aria-label="Example tabs">
+              <button class="tab-button" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
+              <button class="tab-button" id="tab-activity" type="button" role="tab" aria-selected="false" aria-controls="panel-activity" tabindex="-1">Activity</button>
+              <button class="tab-button" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1">Settings</button>
+            </div>
+            <div class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">Overview content: your workspace is ready.</div>
+            <div class="tab-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" tabindex="0" hidden>Activity content: no recent events.</div>
+            <div class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>Settings content: notifications are enabled.</div>
+          </article>
+          <article class="control-card">
+            <h3>Select menu</h3><p>Choose an option from a native select element.</p>
+            <div class="control-demo">
+              <label class="control-label" for="demo-environment">Environment</label>
+              <select class="control-select" id="demo-environment"><option value="development">Development</option><option value="staging">Staging</option><option value="production">Production</option></select>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Switch &amp; date picker</h3><p>Toggle a switch and fill a native date control.</p>
+            <div class="control-demo">
+              <label class="control-label"><input id="demo-switch" type="checkbox" role="switch"> Enable alerts</label>
+              <label class="control-label" for="demo-date">Run date</label>
+              <input class="control-select" id="demo-date" type="date" aria-label="Run date">
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Drag &amp; drop</h3><p>Drag the sample item into the drop target.</p>
+            <div class="control-demo">
+              <div class="draggable-item" id="drag-item" draggable="true">Drag this card</div>
+              <div class="drop-zone" id="drop-zone" aria-label="Drop target">Drop it here</div>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Keyboard interaction</h3><p>Press Enter in the field to trigger its submit action.</p>
+            <div class="control-demo">
+              <form id="keyboard-form"><label class="control-label" for="keyboard-input">Quick command</label> <input class="control-select" id="keyboard-input" placeholder="Type and press Enter"></form>
+              <span class="inline-status" id="keyboard-status" aria-live="polite"></span>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Alert, confirm &amp; prompt dialogs</h3><p>Trigger native JavaScript dialogs for automation practice.</p>
+            <div class="control-demo">
+              <button class="demo-button" id="alert-button" type="button">Alert</button>
+              <button class="demo-button" id="confirm-button" type="button">Confirm</button>
+              <button class="demo-button" id="prompt-button" type="button">Prompt</button>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Modal dialog</h3><p>Open and close an accessible native dialog.</p>
+            <div class="control-demo"><button class="demo-button" id="open-dialog" type="button">Open dialog</button><span class="inline-status">Try Escape to close.</span></div>
+          </article>
+          <article class="control-card">
+            <h3>New window / popup &amp; download</h3><p>Open a popup window or download a sample text file.</p>
+            <div class="control-demo"><button class="demo-button" id="open-popup" type="button">Open popup</button><button class="demo-button" id="download-demo" type="button">Download sample</button><span class="inline-status" id="popup-status" aria-live="polite"></span></div>
+          </article>
+          <article class="control-card">
+            <h3>Browser notification permission</h3><p>Request notification permission only after a click. Requires HTTPS or localhost and browser support.</p>
+            <div class="control-demo"><button class="demo-button" id="permission-button" type="button">Request permission</button><span class="inline-status" id="permission-status" aria-live="polite">Permission: not checked</span></div>
+          </article>
+          <article class="control-card">
+            <h3>Toast message</h3><p>Show a transient status message announced to assistive technology.</p>
+            <div class="control-demo"><button class="demo-button" id="toast-button" type="button">Show toast</button></div>
+          </article>
+        </div>
+      </section>
+
       <section class="section" id="scenarios">
-        <div class="section-head"><div><h2>Real-world automation scenarios</h2><p>Patterns to keep your tests stable across changing pages and browser states.</p></div></div>
+        <div class="section-head"><div><h2>Real-world automation scenarios</h2><p>Playwright patterns for controls, navigation, permissions, and browser state.</p></div></div>
         <div class="scenarios">
+          <article class="scenario"><div class="scenario-content"><h3>Select radio &amp; checkbox</h3><p>Use labels and assert the resulting checked state.</p></div><pre>await page.getByLabel('Pro', { exact: true })
+  .check();
+await expect(page.getByLabel('Accept terms'))
+  .toBeChecked();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Set a slider</h3><p>Fill range controls and assert the chosen value.</p></div><pre>const volume = page.getByRole('slider', {
+  name: 'Volume'
+});
+await volume.fill('70');
+await expect(volume).toHaveValue('70');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Navigate accessible tabs</h3><p>Select a tab by role, then assert its panel.</p></div><pre>await page.getByRole('tab', {
+  name: 'Activity'
+}).click();
+await expect(page.getByRole('tabpanel'))
+  .toContainText('no recent events');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Wait for dynamic content</h3><p>Web-first assertions retry until the UI reaches the expected state.</p></div><pre><span class="comment">// Auto-retries while waiting</span>
 await expect(page.getByText('Loaded'))
   .toBeVisible();</pre></article>
@@ -309,6 +440,62 @@ await page.getByRole('link', { name: 'Open' })
   .click();
 const popup = await popupPromise;
 await popup.waitForLoadState();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Handle a popup from context</h3><p>Use the browser context when a popup is opened by a different page.</p></div><pre>const pagePromise = context.waitForEvent('page');
+await page.getByRole('button', {
+  name: 'Open popup'
+}).click();
+const newPage = await pagePromise;
+await newPage.waitForLoadState();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Accept alert, confirm, or prompt</h3><p>Install a one-time dialog handler before clicking.</p></div><pre>page.once('dialog', async dialog =&gt; {
+  console.log(dialog.type());
+  await dialog.accept('Taylor');
+});
+await page.getByRole('button', { name: 'Prompt' })
+  .click();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Grant browser permissions</h3><p>Grant permissions on the browser context before navigating.</p></div><pre>await context.grantPermissions(
+  ['notifications'],
+  { origin: 'https://example.com' }
+);
+await page.goto('https://example.com');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Assert a toast / live region</h3><p>Wait for the accessible status message rather than sleeping.</p></div><pre>await page.getByRole('button', {
+  name: 'Show toast'
+}).click();
+await expect(page.getByRole('status'))
+  .toHaveText('Your changes are saved.');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Drag and drop</h3><p>Use locator dragTo for ordinary draggable page elements.</p></div><pre>await page.getByText('Drag this card')
+  .dragTo(page.getByLabel('Drop target'));
+await expect(page.getByLabel('Drop target'))
+  .toContainText('Dropped: Drag this card');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Handle downloads</h3><p>Wait for the download event around the click that starts it.</p></div><pre>const downloadPromise = page.waitForEvent('download');
+await page.getByRole('button', {
+  name: 'Download report'
+}).click();
+const download = await downloadPromise;
+console.log(download.suggestedFilename());</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Mock an API response</h3><p>Intercept a request to test loading, success, or error states.</p></div><pre>await page.route('**/api/profile', route =&gt;
+  route.fulfill({
+    json: { name: 'Taylor', plan: 'Pro' }
+  })
+);
+await page.goto('/profile');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Use keyboard shortcuts</h3><p>Send keys through the page or a focused locator.</p></div><pre>await page.getByLabel('Quick command')
+  .fill('run tests');
+await page.keyboard.press('Enter');
+await expect(page.getByRole('status'))
+  .toContainText('run tests');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Emulate a device</h3><p>Configure viewport and touch behavior through a browser context.</p></div><pre>const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true
+});
+const page = await context.newPage();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Handle navigation</h3><p>Wait for URL changes and assert the destination.</p></div><pre>await page.getByRole('link', {
+  name: 'Account'
+}).click();
+await expect(page).toHaveURL(/account/);
+await expect(page.getByRole('heading', {
+  name: 'Account'
+})).toBeVisible();</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Target an iframe</h3><p>Use a frame locator to scope all queries inside an embedded document.</p></div><pre>const frame = page.frameLocator('#payment-frame');
 await frame.getByLabel('Card number')
   .fill('4242424242424242');
@@ -325,7 +512,7 @@ await expect(page.getByLabel('Environment'))
       </section>
 
       <section class="section" id="email">
-        <div class="section-head"><div><h2>Compose an email</h2><p>Practice locating, filling, validating, and attaching files in a realistic form.</p></div></div>
+        <div class="section-head"><div><h2>Compose an email</h2><p>Validate a message, then open it in your default email app for delivery.</p></div></div>
         <div class="email-wrap">
           <div class="panel email-panel">
             <div class="panel-head"><strong>New message</strong><span class="result-pill">Form locator practice</span></div>
@@ -355,17 +542,18 @@ await expect(page.getByLabel('Environment'))
                   <span class="field-hint">Up to 5 files · 20 MB total</span>
                 </div>
                 <div class="file-list" id="file-list" aria-live="polite"></div>
+                <p class="field-hint">Email-app links cannot transfer attachments automatically. Add these files again in your email app.</p>
               </div>
               <div class="form-actions">
-                <button class="send-button" type="submit"><svg viewBox="0 0 24 24" fill="none"><path d="m21 3-7.5 18-3.4-7.1L3 10.5 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.1 13.9 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Send demo email</button>
-                <span class="local-note">Demo only — nothing is sent to a mail server.</span>
+                <button class="send-button" type="submit"><svg viewBox="0 0 24 24" fill="none"><path d="m21 3-7.5 18-3.4-7.1L3 10.5 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.1 13.9 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Open email app</button>
+                <span class="local-note">Your mail app opens; review and click Send there.</span>
               </div>
             </form>
           </div>
           <aside class="email-aside">
             <div class="aside-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9l2-5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" fill="currentColor"/></svg></div>
-            <div><h3>Practice the whole flow</h3><p>Recipient validation, required fields, multi-file upload, removable attachments, and an accessible send confirmation.</p></div>
-            <span class="aside-tag">LOCAL DEMO</span>
+            <div><h3>Opens your email app</h3><p>The To, subject, and message are passed to your default mail app. Review and send there. Attachments must be added again in the mail app.</p></div>
+            <span class="aside-tag">MAILTO</span>
           </aside>
         </div>
       </section>
@@ -440,6 +628,117 @@ await expect(page.getByLabel('Environment'))
       button.addEventListener("click", () => runLocator(button.dataset.try));
     });
 
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", event => {
+        let nextIndex = index;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex]);
+        tabs[nextIndex].focus();
+      });
+    });
+
+    function activateTab(activeTab) {
+      tabs.forEach(tab => {
+        const selected = tab === activeTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+      });
+    }
+
+    const range = document.getElementById("volume-range");
+    range.addEventListener("input", () => {
+      document.getElementById("volume-output").value = range.value;
+      document.getElementById("volume-output").textContent = range.value;
+    });
+
+    const dragItem = document.getElementById("drag-item");
+    const dropZone = document.getElementById("drop-zone");
+    dragItem.addEventListener("dragstart", event => {
+      event.dataTransfer.setData("text/plain", dragItem.textContent);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    dropZone.addEventListener("dragover", event => {
+      event.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("drop", event => {
+      event.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const droppedText = event.dataTransfer.getData("text/plain");
+      if (droppedText) dropZone.textContent = `Dropped: ${droppedText}`;
+    });
+
+    document.getElementById("keyboard-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const command = document.getElementById("keyboard-input").value.trim();
+      if (command) document.getElementById("keyboard-status").textContent = `Command received: ${command}`;
+    });
+
+    document.getElementById("alert-button").addEventListener("click", () => window.alert("This is a demo alert."));
+    document.getElementById("confirm-button").addEventListener("click", () => {
+      const accepted = window.confirm("Do you want to continue?");
+      showToast(accepted ? "You confirmed the action." : "You cancelled the action.");
+    });
+    document.getElementById("prompt-button").addEventListener("click", () => {
+      const answer = window.prompt("What name should we use?", "Taylor");
+      showToast(answer === null ? "Prompt dismissed." : `Hello, ${answer}!`);
+    });
+
+    const demoDialog = document.getElementById("demo-dialog");
+    document.getElementById("open-dialog").addEventListener("click", () => demoDialog.showModal());
+    document.getElementById("close-dialog").addEventListener("click", () => demoDialog.close());
+
+    document.getElementById("open-popup").addEventListener("click", () => {
+      const popup = window.open("", "locatorLabPopup", "popup,width=440,height=320");
+      const status = document.getElementById("popup-status");
+      if (!popup) {
+        status.textContent = "Popup blocked by browser.";
+        return;
+      }
+      popup.document.title = "Playwright popup demo";
+      popup.document.body.innerHTML = "<main style=\"font:16px system-ui;padding:24px;color:#17233c\"><h1>Popup window</h1><p>This is a new browser window opened by the demo.</p></main>";
+      status.textContent = "Popup opened.";
+      popup.focus();
+    });
+    document.getElementById("download-demo").addEventListener("click", () => {
+      const file = new Blob(["Playwright Locator Lab sample download.\n"], { type: "text/plain" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "locator-lab-sample.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("popup-status").textContent = "Sample download started.";
+    });
+
+    document.getElementById("permission-button").addEventListener("click", async () => {
+      const status = document.getElementById("permission-status");
+      if (!("Notification" in window)) {
+        status.textContent = "Notifications are not supported here.";
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        status.textContent = `Permission: ${permission}`;
+        if (permission === "granted") new Notification("Permission granted", { body: "Browser notifications are enabled for this site." });
+      } catch (error) {
+        status.textContent = `Permission request failed: ${error.message}`;
+      }
+    });
+    if ("Notification" in window) {
+      document.getElementById("permission-status").textContent = `Permission: ${Notification.permission}`;
+    }
+    document.getElementById("toast-button").addEventListener("click", () => showToast("Your changes are saved."));
+
     const form = document.getElementById("email-form");
     const recipient = document.getElementById("to-email");
     const attachmentInput = document.getElementById("email-attachments");
@@ -513,12 +812,17 @@ await expect(page.getByLabel('Environment'))
       recipient.setCustomValidity(invalid ? "Enter valid email addresses separated by commas." : "");
       if (!form.reportValidity()) return;
 
-      showToast(`Demo complete: message prepared for ${addresses.length} recipient${addresses.length === 1 ? "" : "s"}. It was not delivered.`);
-      form.reset();
-      selectedFiles = [];
-      renderFiles();
-      document.getElementById("body-count").textContent = "0";
+      const subject = document.getElementById("email-subject").value;
+      const body = bodyField.value;
+      const mailto = `mailto:${addresses.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showToast("Opening your email app. Review the message and click Send there.");
+      window.location.href = mailto;
     });
   </script>
+  <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="dialog-title">
+    <h3 id="dialog-title">A native dialog</h3>
+    <p>This modal is built with the HTML dialog element. Press Escape or choose Done to close it.</p>
+    <button class="demo-button" id="close-dialog" type="button">Done</button>
+  </dialog>
 </body>
 </html>
