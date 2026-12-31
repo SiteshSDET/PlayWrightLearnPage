@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Playwright Locator Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233c;
+      --muted: #7a879d;
+      --line: #e8ecf3;
+      --paper: #fff;
+      --wash: #f5f7fb;
+      --blue: #4568ed;
+      --blue-dark: #3455db;
+      --mint: #28bb9b;
+      --purple: #8062e8;
+      --shadow: 0 16px 42px rgba(32, 49, 87, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 30px; }
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1440px; margin: auto; min-height: 100vh; display: grid; grid-template-columns: 238px minmax(0, 1fr); }
+    .sidebar { background: #fff; border-right: 1px solid var(--line); padding: 27px 17px; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 31px; font-size: 15px; font-weight: 750; letter-spacing: -.35px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: white; background: linear-gradient(140deg, #667ef8, #8062e8); box-shadow: 0 7px 16px #6175e743; }
+    .brand-mark svg { width: 20px; }
+    .nav-label { color: #a0a9b8; font-size: 10px; font-weight: 750; letter-spacing: 1.15px; padding: 0 12px; margin: 5px 0 11px; }
+    .nav-link { display: flex; align-items: center; gap: 11px; color: #738098; border-radius: 9px; padding: 10px 12px; margin: 3px 0; font-size: 12px; font-weight: 600; transition: .18s ease; }
+    .nav-link:hover, .nav-link.active { background: #f0f3ff; color: var(--blue); }
+    .nav-link svg { width: 17px; height: 17px; }
+    .sidebar-note { margin: 38px 7px 0; padding: 15px; border: 1px solid #e8eaf8; border-radius: 12px; background: linear-gradient(145deg, #fafaff, #f5f6ff); }
+    .sidebar-note strong { display: block; font-size: 11px; margin-bottom: 5px; }
+    .sidebar-note p { color: var(--muted); font-size: 10px; line-height: 1.6; margin: 0; }
+    main { min-width: 0; padding: 24px clamp(18px, 4vw, 56px) 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .crumb { color: #8490a4; font-size: 12px; }
+    .crumb span { color: #c1c8d3; padding: 0 8px; }
+    .top-badge { background: #eaf8f4; color: #279a7e; border-radius: 20px; padding: 6px 11px; font-size: 10px; font-weight: 700; }
+    .hero { border-radius: 17px; padding: clamp(24px, 4vw, 43px); position: relative; overflow: hidden; color: #fff; background: linear-gradient(112deg, #415fe0 0%, #5d69e9 48%, #8064de 100%); box-shadow: 0 16px 30px #5666df2b; }
+    .hero::after { content: ""; position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 1px solid #ffffff24; right: 7%; top: -190px; box-shadow: 0 0 0 33px #ffffff0b, 0 0 0 68px #ffffff0b; }
+    .eyebrow { font-size: 10px; letter-spacing: 1.45px; text-transform: uppercase; opacity: .8; font-weight: 750; }
+    h1 { font-size: clamp(27px, 4vw, 39px); line-height: 1.12; letter-spacing: -1.2px; margin: 11px 0 11px; }
+    .hero p { color: #e5e9ff; margin: 0; max-width: 600px; font-size: 13px; }
+    .hero-stats { display: flex; gap: 25px; margin-top: 26px; }
+    .hero-stat { display: flex; align-items: center; gap: 8px; color: #edf0ff; font-size: 10px; }
+    .hero-stat b { color: #fff; font-size: 15px; }
+    .section { margin-top: 31px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    .section-head h2 { font-size: 17px; letter-spacing: -.45px; margin: 0 0 3px; }
+    .section-head p { color: var(--muted); font-size: 11px; margin: 0; }
+    .text-link { color: var(--blue); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .locator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .locator-card { min-width: 0; position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .locator-card:hover { border-color: #cbd4ff; transform: translateY(-1px); box-shadow: 0 8px 20px #334a8810; }
+    .locator-card.is-selected { border-color: #7890ff; box-shadow: 0 0 0 3px #5675f018; }
+    .locator-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .locator-icon { width: 31px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9px; background: #f0f3ff; color: var(--blue); }
+    .locator-icon svg { width: 16px; height: 16px; }
+    .locator-top h3 { margin: 0; font-size: 12px; }
+    .locator-top code { display: block; color: var(--blue); font-size: 10px; margin-top: 1px; }
+    .locator-card > p { font-size: 10px; color: var(--muted); margin: 0 0 12px; }
+    .snippet { border-radius: 7px; background: #f7f8fc; padding: 8px 9px; color: #394665; font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; min-height: 33px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .try-button { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: none; color: var(--blue); font-size: 10px; font-weight: 750; }
+    .try-button:hover { color: var(--blue-dark); }
+    .result-pill { color: #8390a5; font-size: 9px; }
+    .result-pill.pass { color: #199778; font-weight: 700; }
+    .lab-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(250px, .9fr); gap: 14px; }
+    .panel { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .panel-head { min-height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid var(--line); }
+    .panel-head strong { font-size: 11px; }
+    .panel-body { padding: 16px; }
+    .demo-targets { display: grid; gap: 11px; }
+    .demo-caption { color: var(--muted); font-size: 10px; margin: 0 0 2px; }
+    .demo-button { border: 0; border-radius: 7px; padding: 8px 12px; background: var(--blue); color: white; font-size: 10px; font-weight: 700; }
+    .demo-button:hover { background: var(--blue-dark); }
+    .demo-text { font-size: 11px; padding: 9px 10px; background: #f6f8fc; border-radius: 7px; margin: 0; }
+    .demo-input { width: 100%; border: 1px solid #e2e7f0; border-radius: 7px; padding: 8px 10px; color: var(--ink); outline: none; font-size: 10px; }
+    .demo-input:focus, .field input:focus, .field textarea:focus { border-color: #8297ff; box-shadow: 0 0 0 3px #5675f018; }
+    .demo-image { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; vertical-align: middle; }
+    .target-row { display: flex; align-items: center; gap: 10px; }
+    .target-row span { color: var(--muted); font-size: 10px; }
+    .console { background: #1d2540; color: #d7ddf1; padding: 15px; height: 100%; min-height: 255px; font: 10px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .console-title { color: #9da8c8; display: flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+    .console-dot { width: 7px; height: 7px; border-radius: 50%; background: #43d5ae; }
+    .console-line { overflow-wrap: anywhere; }
+    .console-line .prompt { color: #8395ff; }
+    .console-line .success { color: #72dfbf; }
+    .console-line .subtle { color: #8d98b5; }
+    .scenarios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .scenario { background: #fff; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+    .scenario-content { padding: 14px; }
+    .scenario h3 { font-size: 11px; margin: 0 0 5px; }
+    .scenario p { font-size: 10px; color: var(--muted); margin: 0; min-height: 32px; }
+    .scenario pre { margin: 0; background: #202842; color: #dce2f5; font: 9px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 11px 13px; overflow-x: auto; }
+    .scenario pre .comment { color: #8e9bb8; }
+    .email-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 15px; }
+    .email-panel { padding: 0; }
+    .email-form { padding: 19px; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; margin-bottom: 5px; font-size: 10px; font-weight: 700; color: #536078; }
+    .field input, .field textarea { width: 100%; border: 1px solid #e3e7ef; border-radius: 8px; padding: 10px 11px; outline: none; color: var(--ink); font-size: 11px; transition: box-shadow .15s, border-color .15s; }
+    .field textarea { min-height: 116px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: #a4adbc; }
+    .field-hint { color: var(--muted); font-size: 9px; margin: 5px 0 0; }
+    .upload { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .upload-button { display: inline-flex; align-items: center; gap: 7px; border: 1px dashed #cbd3e3; border-radius: 8px; color: #596781; background: #fbfcfe; padding: 8px 11px; font-size: 10px; font-weight: 700; }
+    .upload-button:hover { border-color: #8da0ff; color: var(--blue); }
+    .upload-button svg { width: 14px; height: 14px; }
+    .file-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .file-chip { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; color: #68758d; font-size: 9px; max-width: 100%; }
+    .file-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+    .remove-file { border: 0; background: none; color: #8994a7; padding: 0 2px; font-size: 14px; line-height: 1; }
+    .remove-file:hover { color: #d05265; }
+    .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .send-button { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; padding: 10px 15px; color: white; background: var(--blue); box-shadow: 0 5px 13px #4568ed38; font-size: 10px; font-weight: 750; }
+    .send-button:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .send-button svg { width: 14px; height: 14px; }
+    .local-note { font-size: 9px; color: var(--muted); text-align: right; }
+    .email-aside { border-radius: 11px; background: linear-gradient(155deg, #edf2ff, #f5f2ff); padding: 16px; }
+    .email-aside .aside-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: #fff; color: var(--purple); margin-bottom: 12px; }
+    .email-aside .aside-icon svg { width: 16px; }
+    .email-aside h3 { font-size: 11px; margin: 0 0 6px; }
+    .email-aside p { color: #7a849a; font-size: 10px; margin: 0 0 13px; }
+    .aside-tag { color: #6b63bc; background: #fff; border-radius: 6px; display: inline-block; padding: 5px 7px; font-size: 9px; font-weight: 700; }
+    .toast { position: fixed; right: 22px; bottom: 22px; max-width: min(390px, calc(100vw - 36px)); background: #1e2944; color: white; border-radius: 10px; padding: 12px 15px; box-shadow: var(--shadow); z-index: 10; font-size: 11px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #a63e52; }
+    footer { border-top: 1px solid var(--line); margin-top: 35px; padding-top: 17px; display: flex; justify-content: space-between; gap: 12px; color: #96a0b0; font-size: 9px; }
+    @media (max-width: 940px) {
+      .shell { grid-template-columns: 190px minmax(0, 1fr); }
+      .sidebar { padding-inline: 12px; }
+      .scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .email-wrap { grid-template-columns: 1fr; }
+      .email-aside { display: flex; align-items: center; gap: 11px; }
+      .email-aside .aside-icon { margin: 0; flex: 0 0 auto; }
+      .email-aside h3 { margin-bottom: 3px; }
+      .email-aside p { margin: 0; }
+      .aside-tag { margin-left: auto; flex: 0 0 auto; }
+    }
+    @media (max-width: 680px) {
+      .shell { display: block; }
+      .sidebar { position: sticky; top: 0; z-index: 5; border-right: 0; border-bottom: 1px solid var(--line); padding: 9px 12px; display: flex; align-items: center; gap: 10px; overflow-x: auto; }
+      .brand { padding: 0 5px 0 0; flex: 0 0 auto; }
+      .brand-mark { width: 30px; height: 30px; }
+      .brand-name { display: none; }
+      .nav-label, .sidebar-note { display: none; }
+      .nav-link { flex: 0 0 auto; margin: 0; padding: 8px 9px; gap: 6px; font-size: 10px; }
+      .nav-link svg { width: 15px; }
+      main { padding: 17px 15px 40px; }
+      .topbar { margin-bottom: 18px; }
+      .hero-stats { gap: 14px; flex-wrap: wrap; }
+      .locator-grid, .lab-layout { grid-template-columns: 1fr; }
+      .scenarios { grid-template-columns: 1fr; }
+      .scenario p { min-height: 0; }
+      .section-head { align-items: start; }
+      .text-link { padding-top: 4px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="Playwright Locator Lab home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h8.5a5 5 0 0 1 0 10H11M5 5.5v13M5 12h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="18.5" cy="18.5" r="2" fill="currentColor"/></svg></span>
+        <span class="brand-name">Locator Lab</span>
+      </a>
+      <div class="nav-label">PLAYGROUND</div>
+      <a class="nav-link active" href="#overview"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="6" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="7" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Overview</a>
+      <a class="nav-link" href="#locators"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4M8 11h5M10.5 8.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Locators</a>
+      <a class="nav-link" href="#try-it"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5 3.5 12 8 19M16 5l4.5 7-4.5 7M14 4l-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Interactive lab</a>
+      <a class="nav-link" href="#scenarios"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7.5 9 2 2-2 2M12 13h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Scenarios</a>
+      <a class="nav-link" href="#email"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Email demo</a>
+      <div class="sidebar-note"><strong>Built for reliable tests</strong><p>Prefer user-facing locators. They’re resilient, accessible, and closer to how people use your app.</p></div>
+    </aside>
+    <main>
+      <div class="topbar">
+        <div class="crumb">Playground <span>/</span> <b>Locator fundamentals</b></div>
+        <div class="top-badge">● &nbsp;Playwright basics</div>
+      </div>
+      <section class="hero" id="overview">
+        <div class="eyebrow">A hands-on learning space</div>
+        <h1>Find the right element.<br>Build tests that last.</h1>
+        <p>Explore Playwright’s recommended locator strategies, try them against live elements, and practice the browser scenarios you’ll meet in real automation.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>07</b> recommended locators</div>
+          <div class="hero-stat"><b>08</b> common scenarios</div>
+          <div class="hero-stat"><b>01</b> interactive email form</div>
+        </div>
+      </section>
+
+      <section class="section" id="locators">
+        <div class="section-head">
+          <div><h2>The locator toolkit</h2><p>Choose the locator that describes how a user finds the element.</p></div>
+          <a class="text-link" href="https://playwright.dev/docs/locators" target="_blank" rel="noreferrer">Playwright docs ↗</a>
+        </div>
+        <div class="locator-grid">
+          <article class="locator-card" data-card="role">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v10H9l-4 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Accessible role</h3><code>page.getByRole()</code></div></div>
+            <p>Find by semantic role and accessible name. Great for buttons, links, headings, and form controls.</p>
+            <div class="snippet">page.getByRole('button', { name: 'Run test' })</div>
+            <div class="card-footer"><button class="try-button" data-try="role">Try locator ↗</button><span class="result-pill" data-result="role">Ready to try</span></div>
+          </article>
+          <article class="locator-card" data-card="text">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 6h14M5 10h14M5 14h9M5 18h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h3>Visible text</h3><code>page.getByText()</code></div></div>
+            <p>Locate visible copy such as a paragraph, status, or non-interactive label.</p>
+            <div class="snippet">page.getByText('Your test is ready', { exact: true })</div>
+            <div class="card-footer"><button class="try-button" data-try="text">Try locator ↗</button><span class="result-pill" data-result="text">Ready to try</span></div>
+          </article>
+          <article class="locator-card" data-card="label">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16M4 18.5h16M7 5.5v13M17 5.5v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Associated label</h3><code>page.getByLabel()</code></div></div>
+            <p>Find a form control through its visible, associated label text.</p>
+            <div class="snippet">page.getByLabel('Display name')</div>
+            <div class="card-footer"><button class="try-button" data-try="label">Try locator ↗</button><span class="result-pill" data-result="label">Ready to try</span></div>
+          </article>
+          <article class="locator-card" data-card="placeholder">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 10h10M7 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Input placeholder</h3><code>page.getByPlaceholder()</code></div></div>
+            <p>Find an input or textarea by its placeholder hint when no label is available.</p>
+            <div class="snippet">page.getByPlaceholder('Search tests')</div>
+            <div class="card-footer"><button class="try-button" data-try="placeholder">Try locator ↗</button><span class="result-pill" data-result="placeholder">Ready to try</span></div>
+          </article>
+          <article class="locator-card" data-card="alt">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.5" stroke="currentColor" stroke-width="1.5"/><path d="m5 17 4-4 3 3 2-2 5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Image alt text</h3><code>page.getByAltText()</code></div></div>
+            <p>Find meaningful images by their alternative text (or use it to check accessibility).</p>
+            <div class="snippet">page.getByAltText('Playwright logo')</div>
+            <div class="card-footer"><button class="try-button" data-try="alt">Try locator ↗</button><span class="result-pill" data-result="alt">Ready to try</span></div>
+          </article>
+          <article class="locator-card" data-card="title">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><h3>Title attribute</h3><code>page.getByTitle()</code></div></div>
+            <p>Find an element by its title attribute, often used for extra hints or icon buttons.</p>
+            <div class="snippet">page.getByTitle('Open test details')</div>
+            <div class="card-footer"><button class="try-button" data-try="title">Try locator ↗</button><span class="result-pill" data-result="title">Ready to try</span></div>
+          </article>
+          <article class="locator-card" data-card="testid">
+            <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4 4 8l4 4M16 4l4 4-4 4M14.5 3l-5 10M6 17h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Test ID</h3><code>page.getByTestId()</code></div></div>
+            <p>Use a stable <code>data-testid</code> contract when user-facing semantics aren’t suitable.</p>
+            <div class="snippet">page.getByTestId('save-status')</div>
+            <div class="card-footer"><button class="try-button" data-try="testid">Try locator ↗</button><span class="result-pill" data-result="testid">Ready to try</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="try-it">
+        <div class="section-head"><div><h2>Try a locator</h2><p>Run a small browser-side match and inspect the corresponding Playwright call.</p></div></div>
+        <div class="lab-layout">
+          <div class="panel">
+            <div class="panel-head"><strong>Live page elements</strong><span class="result-pill">Sample DOM</span></div>
+            <div class="panel-body demo-targets">
+              <p class="demo-caption">Use the locator cards above to find the matching element here.</p>
+              <button class="demo-button" type="button" data-demo-role="button">Run test</button>
+              <p class="demo-text" data-demo-text>Your test is ready</p>
+              <label class="demo-caption" for="demo-name">Display name</label>
+              <input class="demo-input" id="demo-name" type="text" aria-label="Display name" value="Taylor" data-demo-label>
+              <input class="demo-input" type="search" placeholder="Search tests" aria-label="Search tests" data-demo-placeholder>
+              <div class="target-row"><img class="demo-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234568ed'/%3E%3Cpath d='M13 13h15a8 8 0 0 1 0 16h-5m-10-16v22m0-12h14' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Playwright logo"><span>Image with accessible alt text</span></div>
+              <div><button class="demo-button" type="button" title="Open test details" data-demo-title>Details</button></div>
+              <div><button class="demo-button" type="button" data-testid="save-status" data-demo-testid>Save status</button></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><strong>Playwright inspector</strong><span class="result-pill">Locator output</span></div>
+            <div class="console" aria-live="polite" aria-atomic="true" id="locator-console">
+              <div class="console-title"><span class="console-dot"></span>Ready when you are</div>
+              <div class="console-line"><span class="subtle">// Pick a locator to see a match</span></div>
+              <div class="console-line"><span class="subtle">// This playground demonstrates the idea in the browser.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="scenarios">
+        <div class="section-head"><div><h2>Real-world automation scenarios</h2><p>Patterns to keep your tests stable across changing pages and browser states.</p></div></div>
+        <div class="scenarios">
+          <article class="scenario"><div class="scenario-content"><h3>Wait for dynamic content</h3><p>Web-first assertions retry until the UI reaches the expected state.</p></div><pre><span class="comment">// Auto-retries while waiting</span>
+await expect(page.getByText('Loaded'))
+  .toBeVisible();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Resolve multiple matches</h3><p>Locators are strict for single-element actions. Narrow the match instead of guessing.</p></div><pre><span class="comment">// Scope to a meaningful container</span>
+const row = page.getByRole('row')
+  .filter({ hasText: 'Taylor' });
+await row.getByRole('button', { name: 'Edit' })
+  .click();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Work with a dialog</h3><p>Register the dialog handler before the action that opens it.</p></div><pre>page.once('dialog', dialog =&gt;
+  dialog.accept());
+await page.getByRole('button', {
+  name: 'Delete'
+}).click();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Upload files</h3><p>Set files on the file input directly; no operating-system picker is needed.</p></div><pre>await page.getByLabel('Choose file')
+  .setInputFiles('fixtures/report.pdf');
+await expect(page.getByText('report.pdf'))
+  .toBeVisible();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Handle a new tab / window</h3><p>Wait for the popup event, then use its page just like any other tab.</p></div><pre>const popupPromise = page.waitForEvent('popup');
+await page.getByRole('link', { name: 'Open' })
+  .click();
+const popup = await popupPromise;
+await popup.waitForLoadState();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Target an iframe</h3><p>Use a frame locator to scope all queries inside an embedded document.</p></div><pre>const frame = page.frameLocator('#payment-frame');
+await frame.getByLabel('Card number')
+  .fill('4242424242424242');
+await frame.getByRole('button', { name: 'Pay' })
+  .click();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Check a checkbox</h3><p>Prefer accessible labels and assertions that express the expected state.</p></div><pre>const updates = page.getByLabel('Email updates');
+await updates.check();
+await expect(updates).toBeChecked();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Handle a select menu</h3><p>Use the associated label to choose an option accessibly.</p></div><pre>await page.getByLabel('Environment')
+  .selectOption('staging');
+await expect(page.getByLabel('Environment'))
+  .toHaveValue('staging');</pre></article>
+        </div>
+      </section>
+
+      <section class="section" id="email">
+        <div class="section-head"><div><h2>Compose an email</h2><p>Practice locating, filling, validating, and attaching files in a realistic form.</p></div></div>
+        <div class="email-wrap">
+          <div class="panel email-panel">
+            <div class="panel-head"><strong>New message</strong><span class="result-pill">Form locator practice</span></div>
+            <form class="email-form" id="email-form">
+              <div class="field">
+                <label for="to-email">To</label>
+                <input id="to-email" name="to" type="text" autocomplete="email" placeholder="name@example.com, teammate@example.com" required aria-describedby="recipient-hint">
+                <p class="field-hint" id="recipient-hint">Add one or more email addresses, separated by commas.</p>
+              </div>
+              <div class="field">
+                <label for="email-subject">Subject</label>
+                <input id="email-subject" name="subject" type="text" placeholder="What’s this about?" required maxlength="160">
+              </div>
+              <div class="field">
+                <label for="email-body">Message</label>
+                <textarea id="email-body" name="body" placeholder="Write your message..." required maxlength="5000"></textarea>
+                <p class="field-hint"><span id="body-count">0</span> / 5,000 characters</p>
+              </div>
+              <div class="field">
+                <label for="email-attachments">Attachments</label>
+                <div class="upload">
+                  <label class="upload-button" for="email-attachments">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Add attachments
+                  </label>
+                  <input id="email-attachments" name="attachments" type="file" multiple hidden>
+                  <span class="field-hint">Up to 5 files · 20 MB total</span>
+                </div>
+                <div class="file-list" id="file-list" aria-live="polite"></div>
+              </div>
+              <div class="form-actions">
+                <button class="send-button" type="submit"><svg viewBox="0 0 24 24" fill="none"><path d="m21 3-7.5 18-3.4-7.1L3 10.5 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.1 13.9 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Send demo email</button>
+                <span class="local-note">Demo only — nothing is sent to a mail server.</span>
+              </div>
+            </form>
+          </div>
+          <aside class="email-aside">
+            <div class="aside-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9l2-5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" fill="currentColor"/></svg></div>
+            <div><h3>Practice the whole flow</h3><p>Recipient validation, required fields, multi-file upload, removable attachments, and an accessible send confirmation.</p></div>
+            <span class="aside-tag">LOCAL DEMO</span>
+          </aside>
+        </div>
+      </section>
+      <footer><span>Playwright Locator Lab · A local learning playground</span><span>Built with accessible HTML, CSS &amp; JavaScript</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const locatorSpecs = {
+      role: {
+        code: "page.getByRole('button', { name: 'Run test' })",
+        find: () => [...document.querySelectorAll('[data-demo-role="button"]')]
+      },
+      text: {
+        code: "page.getByText('Your test is ready', { exact: true })",
+        find: () => [...document.querySelectorAll('[data-demo-text]')]
+      },
+      label: {
+        code: "page.getByLabel('Display name')",
+        find: () => [...document.querySelectorAll('label[for="demo-name"]')].map(label => document.getElementById(label.htmlFor)).filter(Boolean)
+      },
+      placeholder: {
+        code: "page.getByPlaceholder('Search tests')",
+        find: () => [...document.querySelectorAll('[data-demo-placeholder]')]
+      },
+      alt: {
+        code: "page.getByAltText('Playwright logo')",
+        find: () => [...document.querySelectorAll('img[alt="Playwright logo"]')]
+      },
+      title: {
+        code: "page.getByTitle('Open test details')",
+        find: () => [...document.querySelectorAll('[title="Open test details"]')]
+      },
+      testid: {
+        code: "page.getByTestId('save-status')",
+        find: () => [...document.querySelectorAll('[data-testid="save-status"]')]
+      }
+    };
+
+    const consolePanel = document.getElementById("locator-console");
+    const safeText = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function runLocator(name) {
+      const spec = locatorSpecs[name];
+      const matches = spec.find();
+      document.querySelectorAll(".locator-card").forEach(card => card.classList.toggle("is-selected", card.dataset.card === name));
+      document.querySelectorAll("[data-result]").forEach(result => {
+        result.classList.remove("pass");
+        result.textContent = result.dataset.result === name ? "Running…" : "Ready to try";
+      });
+      const result = document.querySelector(`[data-result="${name}"]`);
+      result.classList.add("pass");
+      result.textContent = matches.length === 1 ? "1 match · passed" : `${matches.length} matches`;
+      const matchedElement = matches[0];
+      const description = matchedElement
+        ? `<span class="success">✓ Matched ${safeText(matchedElement.tagName.toLowerCase())}${matchedElement.id ? `#${safeText(matchedElement.id)}` : ""}</span>`
+        : '<span class="subtle">No element matched this locator.</span>';
+      consolePanel.innerHTML = `<div class="console-title"><span class="console-dot"></span>Locator check complete</div>
+        <div class="console-line"><span class="prompt">› </span>${safeText(spec.code)}</div>
+        <div class="console-line">${description}</div>
+        <div class="console-line"><span class="subtle">Matched elements: ${matches.length}</span></div>
+        <div class="console-line"><span class="subtle">// In Playwright, locators auto-wait before actions and assertions.</span></div>`;
+      if (matchedElement) {
+        matchedElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        matchedElement.focus?.({ preventScroll: true });
+      }
+    }
+
+    document.querySelectorAll("[data-try]").forEach(button => {
+      button.addEventListener("click", () => runLocator(button.dataset.try));
+    });
+
+    const form = document.getElementById("email-form");
+    const recipient = document.getElementById("to-email");
+    const attachmentInput = document.getElementById("email-attachments");
+    const fileList = document.getElementById("file-list");
+    const bodyField = document.getElementById("email-body");
+    const toast = document.getElementById("toast");
+    let selectedFiles = [];
+    let toastTimer;
+
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 4200);
+    }
+
+    function renderFiles() {
+      fileList.replaceChildren();
+      selectedFiles.forEach((file, index) => {
+        const chip = document.createElement("div");
+        chip.className = "file-chip";
+        const name = document.createElement("span");
+        name.textContent = `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+        const remove = document.createElement("button");
+        remove.className = "remove-file";
+        remove.type = "button";
+        remove.setAttribute("aria-label", `Remove ${file.name}`);
+        remove.textContent = "×";
+        remove.addEventListener("click", () => {
+          selectedFiles.splice(index, 1);
+          renderFiles();
+        });
+        chip.append(name, remove);
+        fileList.append(chip);
+      });
+    }
+
+    attachmentInput.addEventListener("change", () => {
+      const incoming = [...attachmentInput.files];
+      const merged = [...selectedFiles, ...incoming];
+      const uniqueFiles = merged.filter((file, index, list) =>
+        list.findIndex(candidate => candidate.name === file.name && candidate.size === file.size && candidate.lastModified === file.lastModified) === index
+      );
+      if (uniqueFiles.length > 5) {
+        showToast("You can attach up to 5 files.", true);
+        attachmentInput.value = "";
+        return;
+      }
+      const totalSize = uniqueFiles.reduce((sum, file) => sum + file.size, 0);
+      if (totalSize > 20 * 1024 * 1024) {
+        showToast("Attachments must be 20 MB or smaller in total.", true);
+        attachmentInput.value = "";
+        return;
+      }
+      selectedFiles = uniqueFiles;
+      renderFiles();
+      attachmentInput.value = "";
+    });
+
+    bodyField.addEventListener("input", () => {
+      document.getElementById("body-count").textContent = bodyField.value.length;
+    });
+
+    recipient.addEventListener("input", () => recipient.setCustomValidity(""));
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const addresses = recipient.value.split(",").map(address => address.trim()).filter(Boolean);
+      const validEmail = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+      const invalid = addresses.length === 0 || addresses.some(address => !validEmail.test(address));
+      recipient.setCustomValidity(invalid ? "Enter valid email addresses separated by commas." : "");
+      if (!form.reportValidity()) return;
+
+      showToast(`Demo complete: message prepared for ${addresses.length} recipient${addresses.length === 1 ? "" : "s"}. It was not delivered.`);
+      form.reset();
+      selectedFiles = [];
+      renderFiles();
+      document.getElementById("body-count").textContent = "0";
+    });
+  </script>
+</body>
+</html>
