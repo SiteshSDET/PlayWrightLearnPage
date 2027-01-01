@@ -501,6 +501,20 @@ await expect(pages[0]).toHaveTitle('Locator Lab tab 1');
 await expect(pages[1].getByRole('heading', {
   name: 'Practice tab 2'
 })).toBeVisible();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Open a tab from an opened tab</h3><p>Click the next-tab button inside the first new tab, then validate the third tab.</p></div><pre>const firstTabPromise = page.waitForEvent('popup');
+await page.getByRole('button', {
+  name: 'Open new tab'
+}).click();
+const firstTab = await firstTabPromise;
+const thirdTabPromise = firstTab.waitForEvent('popup');
+await firstTab.getByRole('button', {
+  name: 'Open tab 3'
+}).click();
+const thirdTab = await thirdTabPromise;
+await expect(thirdTab).toHaveTitle('Locator Lab tab 3');
+await expect(thirdTab.getByRole('heading', {
+  name: 'Practice tab 3'
+})).toBeVisible();</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Handle a popup from context</h3><p>Use the browser context when a popup is opened by a different page.</p></div><pre>const pagePromise = context.waitForEvent('page');
 await page.getByRole('button', {
   name: 'Open popup'
@@ -826,7 +840,7 @@ await expect(page.getByLabel('Environment'))
       if (event.source !== practiceFrame.contentWindow || event.data?.type !== "locator-lab-frame-saved") return;
       showToast("Iframe form submitted successfully.");
     });
-    function openPracticeWindow(title, heading, detail, features = "") {
+    function openPracticeWindow(title, heading, detail, features = "", nextTabNumber = 0) {
       const child = window.open("", "_blank", features);
       if (!child) return null;
       child.document.title = title;
@@ -841,6 +855,34 @@ await expect(page.getByLabel('Environment'))
       validation.textContent = "Validation: page loaded successfully.";
       validation.style.cssText = "color:#18866d;font-size:13px";
       main.append(titleElement, detailElement, validation);
+      if (nextTabNumber > 0) {
+        const nextTabButton = child.document.createElement("button");
+        nextTabButton.type = "button";
+        nextTabButton.textContent = `Open tab ${nextTabNumber}`;
+        nextTabButton.setAttribute("aria-label", `Open tab ${nextTabNumber}`);
+        nextTabButton.style.cssText = "border:0;border-radius:8px;background:#4568ed;color:white;padding:10px 14px;font:600 13px system-ui;cursor:pointer";
+        nextTabButton.addEventListener("click", () => {
+          const nextTab = openPracticeWindow(
+            `Locator Lab tab ${nextTabNumber}`,
+            `Practice tab ${nextTabNumber}`,
+            `Opened from the previous practice tab. This tab is ready for more automation.`,
+            "",
+            nextTabNumber + 1
+          );
+          if (!nextTab) {
+            validation.textContent = `Tab ${nextTabNumber} was blocked by the browser.`;
+            validation.style.color = "#a63e52";
+            return;
+          }
+          const valid = nextTab.document.title === `Locator Lab tab ${nextTabNumber}`
+            && nextTab.document.querySelector("h1")?.textContent === `Practice tab ${nextTabNumber}`;
+          validation.textContent = valid
+            ? `Validation passed: tab ${nextTabNumber} opened with the expected title and heading.`
+            : `Validation failed for tab ${nextTabNumber}.`;
+          validation.style.color = valid ? "#18866d" : "#a63e52";
+        });
+        main.append(nextTabButton);
+      }
       child.document.body.replaceChildren(main);
       return child;
     }
@@ -886,15 +928,15 @@ await expect(page.getByLabel('Environment'))
     });
     document.getElementById("open-tab").addEventListener("click", () => {
       const status = document.getElementById("popup-status");
-      const newTab = openPracticeWindow("Playwright popup demo", "New browser tab", "This tab opened from the Playwright practice page.");
+      const newTab = openPracticeWindow("Locator Lab tab 2", "Practice tab 2", "This second browser tab can open and validate a third tab.", "", 3);
       if (!newTab) {
         status.textContent = "New tab blocked by browser.";
         showToast("New tab was blocked. Allow popups for this site and try again.", true);
         return;
       }
-      const valid = newTab.document.title === "Playwright popup demo" && newTab.document.querySelector("h1")?.textContent === "New browser tab";
-      status.textContent = valid ? "New tab opened and validated: title and heading match." : "New tab opened, but validation failed.";
-      showToast(valid ? "New tab opened and validated successfully." : "New tab opened, but validation failed.", !valid);
+      const valid = newTab.document.title === "Locator Lab tab 2" && newTab.document.querySelector("h1")?.textContent === "Practice tab 2";
+      status.textContent = valid ? "Practice tab 2 opened and validated. Use its button to open tab 3." : "New tab opened, but validation failed.";
+      showToast(valid ? "Practice tab 2 opened and validated. Open tab 3 from inside it." : "New tab opened, but validation failed.", !valid);
     });
     document.getElementById("open-two-tabs").addEventListener("click", () => {
       const status = document.getElementById("popup-status");
