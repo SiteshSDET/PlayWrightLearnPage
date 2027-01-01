@@ -86,6 +86,35 @@
     .locator-live .demo-button { justify-self: start; }
     .locator-live .live-link { justify-self: start; }
     .locator-live.is-inspected { border-color: #8da1ff; box-shadow: 0 0 0 3px #5675f018; }
+    .title-example-list { margin: 0; padding-left: 18px; color: #394665; }
+    .title-example-list a { color: #d33e32; text-decoration: underline; text-underline-offset: 2px; }
+    .title-save { justify-self: start; border: 0; border-radius: 22px; background: #ededed; padding: 8px 20px; color: #111; }
+    .profile-card { display: grid; gap: 7px; padding: 14px; border-radius: 8px; background: #f7f7f7; }
+    .profile-card h4, .profile-card p { margin: 0; }
+    .profile-card h4 { font-size: 13px; }
+    .profile-card p { font-size: 11px; }
+    .profile-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .profile-product { padding: 11px; border-radius: 7px; background: #f7f7f7; }
+    .profile-product strong, .profile-product span { display: block; font-size: 10px; }
+    .profile-product span { margin-top: 6px; color: #526078; }
+    .profile-nav { margin: 0; padding-left: 18px; }
+    .profile-nav a { color: #d33e32; }
+    .live-feed-panel { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    .live-feed-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    .live-feed-top strong { font-size: 11px; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 6px; color: #199778; font-size: 10px; font-weight: 700; }
+    .live-indicator::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .live-indicator.is-paused { color: #8390a5; }
+    .live-feed-content { padding: 14px 15px; }
+    .live-feed-content > p { margin: 0 0 11px; color: var(--muted); font-size: 10px; }
+    .live-feed-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 10px; }
+    .live-feed-table th { color: #8390a5; font-weight: 650; }
+    .live-feed-table th, .live-feed-table td { padding: 7px 8px; border-bottom: 1px solid #eef0f5; }
+    .live-feed-table tbody tr:last-child td { border-bottom: 0; }
+    .live-feed-table td:last-child { color: var(--blue); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .live-feed-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .live-feed-actions button { border: 1px solid #dfe5f0; border-radius: 7px; background: #fff; padding: 6px 9px; color: var(--blue); font-size: 10px; font-weight: 700; }
+    .live-feed-count { color: var(--muted); font-size: 9px; }
     .snippet { border-radius: 7px; background: #f7f8fc; padding: 8px 9px; color: #394665; font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; min-height: 33px; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
     .try-button { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: none; color: var(--blue); font-size: 10px; font-weight: 750; }
@@ -337,21 +366,57 @@
           </article>
           <article class="locator-card" data-card="title">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><h3>Title attribute</h3><code>page.getByTitle()</code></div></div>
-            <p>Find and follow a titled link to the automation examples.</p>
-            <div class="snippet">await page.getByTitle('Browse automation scenarios').click();<br>await expect(page).toHaveURL(/#scenarios$/);</div>
-            <div class="locator-live"><a class="text-link live-link demo-target" href="#scenarios" title="Browse automation scenarios">Browse automation scenarios ↗</a></div>
+            <p>Locate elements by their title attribute; hover over the samples to see each title.</p>
+            <div class="snippet">await page.getByTitle('Home page link').click();<br>await expect(page).toHaveURL(/#overview$/);</div>
+            <div class="locator-live">
+              <p>Hover over these elements to see their titles:</p>
+              <ul class="title-example-list">
+                <li><a class="demo-target" href="#overview" title="Home page link">Home</a></li>
+                <li><a class="demo-target" href="#controls" title="HTML documentation link">HTML</a></li>
+                <li><span class="demo-target" title="Additional information about title locators">This text has a tooltip</span></li>
+              </ul>
+              <button class="title-save" type="button" title="Save your changes">Save</button>
+            </div>
             <div class="card-footer"><button class="try-button" data-try="title">Try locator ↗</button><span class="result-pill" data-result="title">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="testid">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4 4 8l4 4M16 4l4 4-4 4M14.5 3l-5 10M6 17h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Test ID</h3><code>page.getByTestId()</code></div></div>
-            <p>Assert a dedicated save-status message updated by its separate save action.</p>
-            <div class="snippet">await page.getByRole('button', { name: 'Save status' }).click();<br>await expect(page.getByTestId('save-status')).toHaveText('Status saved successfully.');</div>
+            <p>Locate a profile heading by its data-testid attribute (or another configured attribute).</p>
+            <div class="snippet">await expect(page.getByTestId('profile-name')).toHaveText('John Doe');</div>
             <div class="locator-live">
-              <button class="demo-button" id="save-status-button" type="button">Save status</button>
-              <p class="demo-text demo-target" id="save-status-message" data-testid="save-status" role="status" aria-live="polite">Not saved yet.</p>
+              <div class="profile-card" data-testid="user-profile-card">
+                <h4 class="demo-target" data-testid="profile-name">John Doe</h4>
+                <p class="demo-target" data-testid="profile-email">john.doe@example.com</p>
+                <button class="title-save" type="button" data-testid="edit-profile-btn">Edit Profile</button>
+              </div>
+              <div class="profile-products" aria-label="Products">
+                <div class="profile-product" data-testid="product-card-a"><strong>Product A</strong><span>$19.99</span></div>
+                <div class="profile-product" data-testid="product-card-b"><strong>Product B</strong><span>$29.99</span></div>
+                <div class="profile-product" data-testid="product-card-c"><strong>Product C</strong><span>$39.99</span></div>
+              </div>
+              <ul class="profile-nav" aria-label="Profile navigation">
+                <li><a href="#overview" data-testid="home-link">Home</a></li>
+                <li><a href="#locators" data-testid="products-link">Products</a></li>
+                <li><a href="#controls" data-testid="contact-link">Contact</a></li>
+              </ul>
             </div>
             <div class="card-footer"><button class="try-button" data-try="testid">Try locator ↗</button><span class="result-pill" data-result="testid">Ready to try</span></div>
           </article>
+        </div>
+      </section>
+
+      <section class="section" id="live-data">
+        <div class="section-head"><div><h2>Live variable data</h2><p>New sample values arrive continuously, just like a changing feed from an application.</p></div></div>
+        <div class="live-feed-panel" aria-label="Live sample data feed">
+          <div class="live-feed-top"><strong>Incoming events</strong><span class="live-indicator" id="live-feed-status">Streaming</span></div>
+          <div class="live-feed-content">
+            <p>Fresh readings are added every 2.5 seconds. The table keeps the latest six entries.</p>
+            <table class="live-feed-table">
+              <thead><tr><th scope="col">Received</th><th scope="col">Source</th><th scope="col">Value</th></tr></thead>
+              <tbody id="live-feed-rows" aria-live="polite" aria-relevant="additions"></tbody>
+            </table>
+            <div class="live-feed-actions"><button type="button" id="live-feed-toggle" aria-pressed="false">Pause stream</button><span class="live-feed-count" id="live-feed-count">Waiting for first event…</span></div>
+          </div>
         </div>
       </section>
 
@@ -810,26 +875,66 @@ await expect(page.getByTestId('location-result'))
         find: () => [...document.querySelectorAll('img[alt="Playwright learning path illustration"]')]
       },
       title: {
-        code: "page.getByTitle('Browse automation scenarios')",
-        find: () => [...document.querySelectorAll('#locators [title="Browse automation scenarios"]')],
+        code: "page.getByTitle('Home page link')",
+        find: () => [...document.querySelectorAll('#locators [title="Home page link"]')],
         perform: element => element.click()
       },
       testid: {
-        code: "page.getByTestId('save-status')",
-        find: () => [...document.querySelectorAll('[data-testid="save-status"]')],
-        perform: () => document.getElementById("save-status-button").click()
+        code: "page.getByTestId('profile-name')",
+        find: () => [...document.querySelectorAll('[data-testid="profile-name"]')]
       }
     };
 
     const consolePanel = document.getElementById("locator-console");
+    const liveFeedRows = document.getElementById("live-feed-rows");
+    const liveFeedStatus = document.getElementById("live-feed-status");
+    const liveFeedToggle = document.getElementById("live-feed-toggle");
+    const liveFeedCount = document.getElementById("live-feed-count");
+    const feedSources = ["Orders", "Inventory", "Profiles", "Search", "Payments"];
+    let liveFeedEvents = 0;
+    let liveFeedTimer;
+
+    function addLiveFeedEvent() {
+      liveFeedEvents += 1;
+      const row = document.createElement("tr");
+      const received = document.createElement("td");
+      const source = document.createElement("td");
+      const value = document.createElement("td");
+      received.textContent = new Date().toLocaleTimeString();
+      source.textContent = feedSources[(liveFeedEvents - 1) % feedSources.length];
+      value.textContent = `${Math.floor(Math.random() * 980) + 20} records`;
+      row.append(received, source, value);
+      liveFeedRows.prepend(row);
+      while (liveFeedRows.children.length > 6) liveFeedRows.lastElementChild.remove();
+      liveFeedCount.textContent = `${liveFeedEvents} event${liveFeedEvents === 1 ? "" : "s"} received`;
+    }
+
+    function startLiveFeed() {
+      addLiveFeedEvent();
+      liveFeedTimer = window.setInterval(addLiveFeedEvent, 2500);
+    }
+
+    liveFeedToggle.addEventListener("click", () => {
+      const isPaused = liveFeedToggle.getAttribute("aria-pressed") !== "true";
+      liveFeedToggle.setAttribute("aria-pressed", String(isPaused));
+      if (isPaused) {
+        window.clearInterval(liveFeedTimer);
+        liveFeedStatus.textContent = "Paused";
+        liveFeedStatus.classList.add("is-paused");
+        liveFeedToggle.textContent = "Resume stream";
+      } else {
+        liveFeedStatus.textContent = "Streaming";
+        liveFeedStatus.classList.remove("is-paused");
+        liveFeedToggle.textContent = "Pause stream";
+        startLiveFeed();
+      }
+    });
+    startLiveFeed();
+
     document.getElementById("locator-project-form").addEventListener("submit", event => {
       event.preventDefault();
       document.getElementById("role-result").textContent = "Project submitted successfully.";
       showToast("Project submitted successfully.");
-    });
-    document.getElementById("save-status-button").addEventListener("click", () => {
-      document.getElementById("save-status-message").textContent = "Status saved successfully.";
-      showToast("Status saved successfully.");
     });
     const safeText = value => String(value).replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
