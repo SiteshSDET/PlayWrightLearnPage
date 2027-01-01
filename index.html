@@ -138,6 +138,9 @@
     .frame-shell { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
     .frame-shell iframe { display: block; width: 100%; height: 120px; border: 0; background: #fff; }
     .upload-demo { display: grid; gap: 8px; justify-items: start; }
+    .save-file-button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #dfe5f0; border-radius: 8px; background: #fff; color: #536078; padding: 8px 11px; font-size: 10px; font-weight: 700; }
+    .save-file-button:hover { border-color: #9cafff; color: var(--blue); background: #f8f9ff; }
+    .save-file-button svg { width: 14px; height: 14px; }
     .upload-demo input[type="file"] { max-width: 100%; font-size: 10px; color: #738098; }
     .upload-result { color: #718098; font-size: 10px; overflow-wrap: anywhere; }
     .upload-result.success { color: #199778; font-weight: 650; }
@@ -414,6 +417,8 @@
               <label class="upload-button" for="practice-upload">Choose files</label>
               <input id="practice-upload" type="file" multiple aria-label="Choose files to upload">
               <span class="upload-result" id="upload-result" data-testid="upload-result" role="status">No files selected.</span>
+              <button class="save-file-button" id="save-sample-file" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 18v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Save sample file as…</button>
+              <span class="upload-result" id="download-result" data-testid="download-result" role="status" aria-live="polite">Choose a name and location when the save dialog opens.</span>
             </div>
           </article>
           <article class="control-card">
@@ -541,13 +546,27 @@ await expect(page.getByRole('status'))
             .dragTo(page.getByRole('region', { name: 'Drop target' }));
           await expect(page.getByRole('region', { name: 'Drop target' }))
   .toContainText('Dropped: Drag this card');</pre></article>
-          <article class="scenario"><div class="scenario-content"><h3>Handle downloads</h3><p>Wait for the download event around the click that starts it.</p></div><pre>const downloadPromise = page.waitForEvent('download');
+          <article class="scenario"><div class="scenario-content"><h3>Handle a browser download</h3><p>Wait for the sample download event and verify its suggested filename.</p></div><pre>const downloadPromise = page.waitForEvent('download');
 await page.getByRole('button', {
   name: 'Download sample'
 }).click();
 const download = await downloadPromise;
 expect(download.suggestedFilename())
   .toBe('locator-lab-sample.txt');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Test a native save picker</h3><p>Stub the browser file-system API in a test and assert what your page writes.</p></div><pre>await page.evaluate(() =&gt; {
+  window.showSaveFilePicker = async () =&gt; ({
+    name: 'test-notes.txt',
+    createWritable: async () =&gt; ({
+      write: async data =&gt; window.savedText = data,
+      close: async () =&gt; {}
+    })
+  });
+});
+await page.getByRole('button', {
+  name: 'Save sample file as…'
+}).click();
+await expect(page.getByTestId('download-result'))
+  .toContainText('test-notes.txt');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Mock an API response</h3><p>Intercept a request to test loading, success, or error states.</p></div><pre>await page.route('**/api/profile', route =&gt;
   route.fulfill({
     json: { name: 'Taylor', plan: 'Pro' }
@@ -966,6 +985,46 @@ await expect(page.getByLabel('Environment'))
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       document.getElementById("popup-status").textContent = "Sample download started.";
       showToast("Sample download started successfully.");
+    });
+    document.getElementById("save-sample-file").addEventListener("click", async () => {
+      const result = document.getElementById("download-result");
+      const content = "Playwright practice notes\n\nLocators: getByRole, getByText, getByLabel\nBrowser events: popup, tabs, downloads, dialogs\n";
+      const fileName = "playwright-practice-notes.txt";
+      result.classList.remove("success");
+      try {
+        if (typeof window.showSaveFilePicker === "function") {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{ description: "Text file", accept: { "text/plain": [".txt"] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          result.classList.add("success");
+          result.textContent = `Saved "${handle.name}" successfully.`;
+          showToast(`File "${handle.name}" saved successfully.`);
+          return;
+        }
+
+        const file = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        result.classList.add("success");
+        result.textContent = `Download started for "${fileName}". Choose its save location in your browser's download prompt or download settings.`;
+        showToast("Download started. Choose the save location in your browser.");
+      } catch (error) {
+        if (error.name === "AbortError") {
+          result.textContent = "Save cancelled. Choose Save sample file as… to try again.";
+          showToast("File save cancelled.");
+          return;
+        }
+        result.textContent = `Could not save the file: ${error.message}`;
+        showToast("Could not save the sample file.", true);
+      }
     });
 
     document.getElementById("practice-upload").addEventListener("change", event => {
