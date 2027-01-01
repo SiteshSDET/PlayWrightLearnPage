@@ -122,8 +122,16 @@
     .control-label { display: inline-flex; align-items: center; gap: 6px; color: #526078; font-size: 10px; cursor: pointer; }
     .control-label input { accent-color: var(--blue); }
     .control-select { border: 1px solid #e2e7f0; border-radius: 7px; background: #fff; color: var(--ink); padding: 7px 9px; font-size: 10px; }
-    .country-select { width: min(100%, 220px); }
-    .location-result { width: 100%; color: #718098; font-size: 10px; }
+    .location-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 9px; width: 100%; }
+    .country-picker { position: relative; min-width: 0; width: 100%; }
+    .country-select { width: 100%; min-width: 0; }
+    .country-options { position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 4; max-height: 220px; overflow-y: auto; margin: 0; padding: 5px; list-style: none; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: 0 12px 28px rgba(32, 49, 87, .16); }
+    .country-options[hidden] { display: none; }
+    .country-option { width: 100%; display: block; border: 0; border-radius: 6px; background: transparent; padding: 7px 9px; color: var(--ink); text-align: left; font-size: 10px; }
+    .country-option:hover, .country-option.active { background: #f0f3ff; color: var(--blue); }
+    .country-empty { padding: 8px 9px; color: var(--muted); font-size: 10px; }
+    .location-fields #demo-state { width: 100%; min-width: 0; }
+    .location-result { grid-column: 1 / -1; width: 100%; min-height: 28px; color: #718098; font-size: 10px; }
     .location-result.success { color: #199778; font-weight: 650; }
     .range-value { min-width: 24px; color: var(--blue); font-size: 10px; font-weight: 750; }
     .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
@@ -371,10 +379,12 @@
           </article>
           <article class="control-card">
             <h3>Search country &amp; select state</h3><p>Type a country’s full name, choose it from suggestions, then select a matching state or province.</p>
-            <div class="control-demo">
+            <div class="location-fields">
               <label class="control-label" for="demo-country">Country</label>
-              <input class="control-select country-select" id="demo-country" name="country" type="text" list="country-options" placeholder="Type to search countries" autocomplete="country-name" aria-describedby="location-result">
-              <datalist id="country-options"></datalist>
+              <div class="country-picker">
+                <input class="control-select country-select" id="demo-country" name="country" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-options" aria-describedby="location-result" placeholder="Search countries..." autocomplete="off">
+                <ul class="country-options" id="country-options" role="listbox" aria-label="Countries" hidden></ul>
+              </div>
               <label class="control-label" for="demo-state">State / province</label>
               <select class="control-select" id="demo-state" name="state" autocomplete="address-level1" disabled><option value="">Choose a country first</option></select>
               <span class="location-result" id="location-result" data-testid="location-result" role="status" aria-live="polite">Start typing a country name.</span>
@@ -636,9 +646,14 @@ await expect(page.getByTestId('toast-message'))
           <article class="scenario"><div class="scenario-content"><h3>Check a checkbox</h3><p>Prefer accessible labels and assertions that express the expected state.</p></div><pre>const updates = page.getByLabel('Product updates');
 await updates.check();
 await expect(updates).toBeChecked();</pre></article>
-          <article class="scenario"><div class="scenario-content"><h3>Search country and select a state</h3><p>Fill the searchable country field, select its state, then assert both values.</p></div><pre>await page.getByLabel('Country')
-  .fill('United States');
-await page.getByLabel('Country').press('Enter');
+          <article class="scenario"><div class="scenario-content"><h3>Search country and select a state</h3><p>Open the country picker, type three letters to filter, select a country and its state.</p></div><pre>await page.getByRole('combobox', {
+  name: 'Country'
+}).click();
+await page.getByRole('combobox', { name: 'Country' })
+  .fill('Uni');
+await page.getByRole('option', {
+  name: 'United States'
+}).click();
 await page.getByLabel('State / province')
   .selectOption('California');
 await expect(page.getByTestId('location-result'))
@@ -849,31 +864,78 @@ await expect(page.getByTestId('location-result'))
     };
     const countryInput = document.getElementById("demo-country");
     const countryOptions = document.getElementById("country-options");
+    const countryPicker = countryInput.closest(".country-picker");
     const stateSelect = document.getElementById("demo-state");
     const locationResult = document.getElementById("location-result");
-    countries.forEach(country => {
-      const option = document.createElement("option");
-      option.value = country;
-      countryOptions.append(option);
-    });
+    let activeCountryIndex = -1;
+    let selectedCountry = "";
 
-    function updateStates() {
-      const selectedCountry = countries.find(country => country.toLocaleLowerCase() === countryInput.value.trim().toLocaleLowerCase());
+    function renderCountryOptions(query = "", activeIndex = -1) {
+      activeCountryIndex = activeIndex;
+      const normalizedQuery = query.trim().toLocaleLowerCase();
+      const matches = normalizedQuery.length >= 3
+        ? countries.filter(country => country.toLocaleLowerCase().includes(normalizedQuery))
+        : countries;
+      countryOptions.replaceChildren();
+      if (matches.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "country-empty";
+        empty.textContent = "No matching countries. Try another name.";
+        empty.setAttribute("role", "option");
+        empty.setAttribute("aria-disabled", "true");
+        countryOptions.append(empty);
+        countryInput.removeAttribute("aria-activedescendant");
+        return;
+      }
+      matches.forEach((country, index) => {
+        const option = document.createElement("li");
+        option.className = "country-option";
+        option.id = `country-option-${index}`;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", String(index === activeCountryIndex));
+        option.textContent = country;
+        if (index === activeCountryIndex) option.classList.add("active");
+        option.addEventListener("mousedown", event => event.preventDefault());
+        option.addEventListener("click", () => selectCountry(country));
+        countryOptions.append(option);
+      });
+      if (activeCountryIndex >= 0 && activeCountryIndex < matches.length) {
+        countryInput.setAttribute("aria-activedescendant", `country-option-${activeCountryIndex}`);
+        countryOptions.children[activeCountryIndex].scrollIntoView({ block: "nearest" });
+      } else {
+        countryInput.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function openCountryOptions(query = countryInput.value) {
+      countryOptions.hidden = false;
+      countryInput.setAttribute("aria-expanded", "true");
+      renderCountryOptions(query);
+    }
+
+    function closeCountryOptions() {
+      countryOptions.hidden = true;
+      countryInput.setAttribute("aria-expanded", "false");
+      countryInput.removeAttribute("aria-activedescendant");
+      activeCountryIndex = -1;
+    }
+
+    function clearStateSelection() {
       stateSelect.replaceChildren();
       const prompt = document.createElement("option");
       prompt.value = "";
-      if (!selectedCountry) {
-        prompt.textContent = countryInput.value.trim() ? "Choose a country from the suggestions" : "Choose a country first";
-        stateSelect.append(prompt);
-        stateSelect.disabled = true;
-        locationResult.classList.remove("success");
-        locationResult.textContent = countryInput.value.trim()
-          ? "Select a country from the full-name suggestions to load its states."
-          : "Start typing a country name.";
-        return;
-      }
+      prompt.textContent = "Choose a country first";
+      stateSelect.append(prompt);
+      stateSelect.disabled = true;
+    }
 
-      countryInput.value = selectedCountry;
+    function selectCountry(country) {
+      selectedCountry = country;
+      countryInput.value = country;
+      closeCountryOptions();
+      stateSelect.replaceChildren();
+      const prompt = document.createElement("option");
+      prompt.value = "";
       const regions = subdivisions[selectedCountry];
       prompt.textContent = regions ? "Choose a state / province" : "Subdivision list not available";
       stateSelect.append(prompt);
@@ -892,10 +954,46 @@ await expect(page.getByTestId('location-result'))
         locationResult.classList.remove("success");
         locationResult.textContent = `Full country name selected. State / province options aren't configured for ${selectedCountry} yet.`;
       }
+      showToast(`${selectedCountry} selected. Choose a state or province.`);
     }
 
-    countryInput.addEventListener("input", updateStates);
-    countryInput.addEventListener("change", updateStates);
+    countryInput.addEventListener("focus", () => openCountryOptions(selectedCountry ? "" : countryInput.value));
+    countryInput.addEventListener("click", () => openCountryOptions(selectedCountry ? "" : countryInput.value));
+    countryInput.addEventListener("input", () => {
+      selectedCountry = "";
+      clearStateSelection();
+      locationResult.classList.remove("success");
+      locationResult.textContent = countryInput.value.trim().length >= 3
+        ? "Choose a matching country from the list."
+        : "Type at least 3 characters to filter countries.";
+      openCountryOptions(countryInput.value);
+    });
+    countryInput.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeCountryOptions();
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (countryOptions.hidden) openCountryOptions();
+        const options = [...countryOptions.querySelectorAll('[role="option"]:not([aria-disabled="true"])')];
+        if (options.length === 0) return;
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        const nextIndex = activeCountryIndex < 0
+          ? (direction === 1 ? 0 : options.length - 1)
+          : (activeCountryIndex + direction + options.length) % options.length;
+        renderCountryOptions(countryInput.value, nextIndex);
+        return;
+      }
+      if (event.key === "Enter" && !countryOptions.hidden && activeCountryIndex >= 0) {
+        event.preventDefault();
+        const activeOption = countryOptions.querySelector(".country-option.active");
+        if (activeOption) selectCountry(activeOption.textContent);
+      }
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!countryPicker.contains(event.target)) closeCountryOptions();
+    });
     stateSelect.addEventListener("change", () => {
       if (!stateSelect.value) return;
       locationResult.classList.add("success");
