@@ -306,13 +306,13 @@
             <div class="panel-body demo-targets">
               <p class="demo-caption">Use the locator cards above to find the matching element here.</p>
               <button class="demo-button" type="button" data-demo-role="button">Run test</button>
-              <p class="demo-text" data-demo-text>Your test is ready</p>
+              <p class="demo-text" data-demo-text role="status" aria-live="polite">Your test is ready</p>
               <label class="demo-caption" for="demo-name">Display name</label>
               <input class="demo-input" id="demo-name" type="text" aria-label="Display name" value="Taylor" data-demo-label>
               <input class="demo-input" type="search" placeholder="Search tests" aria-label="Search tests" data-demo-placeholder>
               <div class="target-row"><img class="demo-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234568ed'/%3E%3Cpath d='M13 13h15a8 8 0 0 1 0 16h-5m-10-16v22m0-12h14' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Playwright logo"><span>Image with accessible alt text</span></div>
               <div><button class="demo-button" type="button" title="Open test details" data-demo-title>Details</button></div>
-              <div><button class="demo-button" type="button" data-testid="save-status" data-demo-testid>Save status</button></div>
+              <div class="target-row"><button class="demo-button" type="button" data-testid="save-status" data-demo-testid>Save status</button><span id="save-status-message" role="status" aria-live="polite"></span></div>
             </div>
           </div>
           <div class="panel">
@@ -418,7 +418,7 @@
           </article>
           <article class="control-card">
             <h3>Iframe / frame locator</h3><p>Interact with a real same-origin embedded form, then verify its result inside the frame.</p>
-            <div class="frame-shell"><iframe id="practice-frame" title="Interactive iframe profile form" srcdoc="&lt;!doctype html&gt;&lt;html lang='en'&gt;&lt;head&gt;&lt;meta name='viewport' content='width=device-width, initial-scale=1'&gt;&lt;style&gt;body{font:12px system-ui,sans-serif;color:#17233c;margin:12px}form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}label{display:grid;gap:4px;color:#536078;font-size:10px}input{border:1px solid #e2e7f0;border-radius:6px;padding:7px;font:inherit}button{border:0;border-radius:6px;background:#4568ed;color:white;padding:8px;font:600 10px system-ui;cursor:pointer}output{color:#199778;font-size:10px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form id='frame-form'&gt;&lt;label for='frame-name'&gt;Frame name&lt;input id='frame-name' placeholder='Enter a name' required&gt;&lt;/label&gt;&lt;button type='submit'&gt;Save in frame&lt;/button&gt;&lt;output id='frame-status' role='status'&gt;&lt;/output&gt;&lt;/form&gt;&lt;script&gt;document.getElementById('frame-form').addEventListener('submit',e=&gt;{e.preventDefault();document.getElementById('frame-status').textContent='Saved '+document.getElementById('frame-name').value+' inside the iframe.'})&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+            <div class="frame-shell"><iframe id="practice-frame" title="Interactive iframe profile form" srcdoc="&lt;!doctype html&gt;&lt;html lang='en'&gt;&lt;head&gt;&lt;meta name='viewport' content='width=device-width, initial-scale=1'&gt;&lt;style&gt;body{font:12px system-ui,sans-serif;color:#17233c;margin:12px}form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}label{display:grid;gap:4px;color:#536078;font-size:10px}input{border:1px solid #e2e7f0;border-radius:6px;padding:7px;font:inherit}button{border:0;border-radius:6px;background:#4568ed;color:white;padding:8px;font:600 10px system-ui;cursor:pointer}output{color:#199778;font-size:10px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form id='frame-form'&gt;&lt;label for='frame-name'&gt;Frame name&lt;input id='frame-name' placeholder='Enter a name' required&gt;&lt;/label&gt;&lt;button type='submit'&gt;Save in frame&lt;/button&gt;&lt;output id='frame-status' role='status'&gt;&lt;/output&gt;&lt;/form&gt;&lt;script&gt;document.getElementById('frame-form').addEventListener('submit',e=&gt;{e.preventDefault();let name=document.getElementById('frame-name').value;document.getElementById('frame-status').textContent='Saved '+name+' inside the iframe.';window.parent.postMessage({type:'locator-lab-frame-saved',name},'*')})&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
           </article>
           <article class="control-card">
             <h3>Browser notification permission</h3><p>Request notification permission only after a click. Requires HTTPS or localhost and browser support.</p>
@@ -567,7 +567,9 @@ await frame.getByLabel('Frame name')
 await frame.getByRole('button', { name: 'Save in frame' })
   .click();
 await expect(frame.getByRole('status'))
-  .toHaveText('Saved Taylor inside the iframe.');</pre></article>
+  .toHaveText('Saved Taylor inside the iframe.');
+await expect(page.getByTestId('toast-message'))
+  .toHaveText('Iframe form submitted successfully.');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Check a checkbox</h3><p>Prefer accessible labels and assertions that express the expected state.</p></div><pre>const updates = page.getByLabel('Product updates');
 await updates.check();
 await expect(updates).toBeChecked();</pre></article>
@@ -628,7 +630,12 @@ await expect(page.getByLabel('Environment'))
       <footer><span>Playwright Locator Lab · A local learning playground</span><span>Built with accessible HTML, CSS &amp; JavaScript</span></footer>
     </main>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="dialog-title">
+    <h3 id="dialog-title">A native dialog</h3>
+    <p id="dialog-description">This modal is built with the HTML dialog element. Press Escape or choose Done to close it.</p>
+    <button class="demo-button" id="close-dialog" type="button">Done</button>
+  </dialog>
+  <div class="toast" id="toast" data-testid="toast-message" role="status" aria-live="polite"></div>
   <script>
     const locatorSpecs = {
       role: {
@@ -662,6 +669,22 @@ await expect(page.getByLabel('Environment'))
     };
 
     const consolePanel = document.getElementById("locator-console");
+    const demoStatus = document.querySelector("[data-demo-text]");
+    document.querySelector("[data-demo-role='button']").addEventListener("click", () => {
+      demoStatus.textContent = "Test passed — all checks are green.";
+      showToast("Demo test passed successfully.");
+    });
+    document.querySelector("[data-demo-title]").addEventListener("click", () => {
+      document.getElementById("dialog-title").textContent = "Test details";
+      document.getElementById("dialog-description").textContent = "Locator demo · Chromium · Last run passed. This is sample test metadata for automation practice.";
+      demoDialog.showModal();
+      showToast("Test details opened.");
+    });
+    document.querySelector("[data-demo-testid]").addEventListener("click", event => {
+      event.currentTarget.textContent = "Saved";
+      document.getElementById("save-status-message").textContent = "Status saved successfully.";
+      showToast("Status saved successfully.");
+    });
     const safeText = value => String(value).replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
@@ -775,6 +798,11 @@ await expect(page.getByLabel('Environment'))
     });
 
     const demoDialog = document.getElementById("demo-dialog");
+    const practiceFrame = document.getElementById("practice-frame");
+    window.addEventListener("message", event => {
+      if (event.source !== practiceFrame.contentWindow || event.data?.type !== "locator-lab-frame-saved") return;
+      showToast("Iframe form submitted successfully.");
+    });
     document.getElementById("open-dialog").addEventListener("click", () => {
       demoDialog.showModal();
       showToast("Dialog opened.");
@@ -951,10 +979,5 @@ await expect(page.getByLabel('Environment'))
       window.location.href = mailto;
     });
   </script>
-  <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="dialog-title">
-    <h3 id="dialog-title">A native dialog</h3>
-    <p>This modal is built with the HTML dialog element. Press Escape or choose Done to close it.</p>
-    <button class="demo-button" id="close-dialog" type="button">Done</button>
-  </dialog>
 </body>
 </html>
