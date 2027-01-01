@@ -207,6 +207,28 @@
     .upload-result { color: #718098; font-size: 10px; overflow-wrap: anywhere; }
     .upload-result.success { color: #199778; font-weight: 650; }
     .email-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 15px; }
+    .contact-card { overflow: hidden; border: 1px solid #dfe5f2; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgba(32, 49, 87, .06); }
+    .contact-card-head { padding: 18px 20px; border-bottom: 1px solid #e6eaf4; background: linear-gradient(110deg, #f3f5ff, #f7f4ff); }
+    .contact-card-head strong { display: block; font-size: 13px; }
+    .contact-card-head > span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .contact-form { padding: 20px; }
+    .contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .contact-field { min-width: 0; margin-bottom: 14px; }
+    .contact-field.full-width { grid-column: 1 / -1; }
+    .contact-field label { display: block; margin-bottom: 6px; color: #536078; font-size: 10px; font-weight: 700; }
+    .contact-field input, .contact-field select, .contact-field textarea { width: 100%; min-width: 0; border: 1px solid #dfe5f0; border-radius: 8px; background: #fff; padding: 10px 11px; color: var(--ink); outline: none; font: inherit; font-size: 11px; transition: border-color .15s, box-shadow .15s; }
+    .contact-field input, .contact-field select { height: 39px; }
+    .contact-field textarea { min-height: 120px; resize: vertical; }
+    .contact-field input:focus, .contact-field select:focus, .contact-field textarea:focus { border-color: #8297ff; box-shadow: 0 0 0 3px #5675f018; }
+    .contact-field input::placeholder, .contact-field textarea::placeholder { color: #a4adbc; }
+    .required-mark { color: #d05265; }
+    .contact-consent { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 15px; color: #68758d; font-size: 10px; }
+    .contact-consent input { margin: 2px 0 0; accent-color: var(--blue); }
+    .contact-actions { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 15px; }
+    .contact-submit { border: 0; border-radius: 8px; background: var(--blue); padding: 10px 16px; color: #fff; font-size: 11px; font-weight: 750; box-shadow: 0 5px 13px #4568ed38; }
+    .contact-submit:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .contact-submit:focus-visible { outline: 3px solid #90a2ff; outline-offset: 3px; }
+    .contact-result { margin: 14px 0 0; border: 1px solid #b9eadb; border-radius: 8px; background: #effaf6; padding: 11px 13px; color: #19775f; font-size: 11px; }
     .email-panel { padding: 0; }
     .email-form { padding: 19px; }
     .field { margin-bottom: 13px; }
@@ -246,6 +268,7 @@
       .scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .control-grid { grid-template-columns: 1fr; }
       .email-wrap { grid-template-columns: 1fr; }
+      .contact-form { padding: 16px; }
       .email-aside { display: flex; align-items: center; gap: 11px; }
       .email-aside .aside-icon { margin: 0; flex: 0 0 auto; }
       .email-aside h3 { margin-bottom: 3px; }
@@ -265,6 +288,7 @@
       .topbar { margin-bottom: 18px; }
       .hero-stats { gap: 14px; flex-wrap: wrap; }
       .locator-grid, .lab-layout { grid-template-columns: 1fr; }
+      .contact-fields { grid-template-columns: 1fr; }
       .scenarios { grid-template-columns: 1fr; }
       .control-grid { grid-template-columns: 1fr; }
       .scenario p { min-height: 0; }
@@ -290,6 +314,7 @@
       <a class="nav-link" href="#try-it"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5 3.5 12 8 19M16 5l4.5 7-4.5 7M14 4l-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Interactive lab</a>
       <a class="nav-link" href="#scenarios"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7.5 9 2 2-2 2M12 13h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Scenarios</a>
       <a class="nav-link" href="#controls"><svg viewBox="0 0 24 24" fill="none"><path d="M5 6h14M5 12h14M5 18h14M9 4v4m7 2v4m-5 2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>All controls</a>
+      <a class="nav-link" href="#contact-form"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12h8M8 15h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Contact form</a>
       <a class="nav-link" href="#email"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Email demo</a>
       <div class="sidebar-note"><strong>Built for reliable tests</strong><p>Prefer user-facing locators. They’re resilient, accessible, and closer to how people use your app.</p></div>
     </aside>
@@ -789,6 +814,50 @@ await page.getByLabel('State / province')
   .selectOption('California');
 await expect(page.getByTestId('location-result'))
   .toHaveText('Selected California, United States.');</pre></article>
+        </div>
+      </section>
+
+      <section class="section" id="contact-form">
+        <div class="section-head"><div><h2>Contact form</h2><p>Share your details and send a message.</p></div></div>
+        <div class="contact-card">
+          <div class="contact-card-head"><strong>Send us a message</strong><span>Fields marked <span class="required-mark">*</span> are required.</span></div>
+          <form class="contact-form" id="contact-form-element">
+            <div class="contact-fields">
+              <div class="contact-field">
+                <label for="contact-name">Full name <span class="required-mark">*</span></label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your full name" required maxlength="100">
+              </div>
+              <div class="contact-field">
+                <label for="contact-email">Email address <span class="required-mark">*</span></label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+              </div>
+              <div class="contact-field">
+                <label for="contact-phone">Phone number</label>
+                <input id="contact-phone" name="phone" type="tel" autocomplete="tel" placeholder="Optional" maxlength="30">
+              </div>
+              <div class="contact-field">
+                <label for="contact-company">Company or organization</label>
+                <input id="contact-company" name="company" type="text" autocomplete="organization" placeholder="Optional" maxlength="120">
+              </div>
+              <div class="contact-field full-width">
+                <label for="contact-topic">What can we help with? <span class="required-mark">*</span></label>
+                <select id="contact-topic" name="topic" required>
+                  <option value="" selected disabled>Select a topic</option>
+                  <option value="general">General question</option>
+                  <option value="playwright">Playwright help</option>
+                  <option value="feedback">Website feedback</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="contact-field full-width">
+                <label for="contact-message">Message <span class="required-mark">*</span></label>
+                <textarea id="contact-message" name="message" placeholder="How can we help?" required minlength="10" maxlength="2000"></textarea>
+              </div>
+            </div>
+            <label class="contact-consent"><input id="contact-consent" name="consent" type="checkbox" required><span>I agree to be contacted about this message. <span class="required-mark">*</span></span></label>
+            <div class="contact-actions"><button class="contact-submit" type="submit">Submit message</button></div>
+            <p class="contact-result" id="contact-result" data-testid="contact-result" role="status" aria-live="polite" hidden></p>
+          </form>
         </div>
       </section>
 
@@ -1464,6 +1533,15 @@ await expect(page.getByTestId('location-result'))
       document.getElementById("permission-status").textContent = `Permission: ${Notification.permission}`;
     }
     document.getElementById("toast-button").addEventListener("click", () => showToast("Your changes are saved."));
+
+    const contactForm = document.getElementById("contact-form-element");
+    contactForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const submittedName = new FormData(contactForm).get("name");
+      const result = document.getElementById("contact-result");
+      result.textContent = `Thanks, ${submittedName}. Your message passed validation. This demo does not send data to a server.`;
+      result.hidden = false;
+    });
 
     const form = document.getElementById("email-form");
     const recipient = document.getElementById("to-email");
