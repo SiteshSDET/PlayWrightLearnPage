@@ -78,6 +78,14 @@
     .locator-top h3 { margin: 0; font-size: 12px; }
     .locator-top code { display: block; color: var(--blue); font-size: 10px; margin-top: 1px; }
     .locator-card > p { font-size: 10px; color: var(--muted); margin: 0 0 12px; }
+    .locator-live { display: grid; align-content: start; gap: 8px; min-height: 74px; margin-top: 11px; padding: 12px; border: 1px solid #e6eaf2; border-radius: 9px; background: #fbfcff; }
+    .locator-live > p { margin: 0; color: #526078; font-size: 11px; }
+    .locator-live label { color: #526078; font-size: 10px; font-weight: 650; }
+    .locator-live input { min-width: 0; width: 100%; }
+    .locator-live .demo-image { width: 52px; height: 52px; }
+    .locator-live .demo-button { justify-self: start; }
+    .locator-live .live-link { justify-self: start; }
+    .locator-live.is-inspected { border-color: #8da1ff; box-shadow: 0 0 0 3px #5675f018; }
     .snippet { border-radius: 7px; background: #f7f8fc; padding: 8px 9px; color: #394665; font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; min-height: 33px; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
     .try-button { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: none; color: var(--blue); font-size: 10px; font-weight: 750; }
@@ -144,9 +152,17 @@
     .tab-button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 7px 10px; color: #78849b; font-size: 10px; }
     .tab-button[aria-selected="true"] { border-color: var(--blue); color: var(--blue); font-weight: 750; }
     .tab-panel { padding: 10px 2px 2px; color: #69758b; font-size: 10px; }
-    .drop-zone { border: 1px dashed #cbd3e3; border-radius: 8px; padding: 10px; color: #738098; font-size: 10px; text-align: center; flex: 1 1 120px; }
+    .drag-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; padding: 12px; border: 1px solid #dfe5f0; border-radius: 10px; background: linear-gradient(145deg, #f8f9ff, #f4f6fb); }
+    .drag-endpoint { display: grid; align-content: start; gap: 9px; min-height: 105px; padding: 10px; border: 1px solid #e1e6f0; border-radius: 8px; background: white; }
+    .drag-endpoint-label { color: #8994a8; font-size: 9px; font-weight: 750; letter-spacing: .7px; }
+    .drop-zone { display: grid; place-items: center; min-height: 68px; border: 2px dashed #bac5dc; border-radius: 8px; padding: 10px; color: #738098; background: #fafbfe; font-size: 10px; text-align: center; }
     .drop-zone.drag-over { border-color: var(--blue); background: #f0f3ff; color: var(--blue); }
-    .draggable-item { border-radius: 7px; background: #f0f3ff; color: var(--blue); padding: 7px 9px; font-size: 10px; cursor: grab; }
+    .draggable-item { justify-self: start; border: 1px solid #ccd6ff; border-radius: 8px; background: #f0f3ff; color: var(--blue); padding: 10px 12px; font-size: 10px; font-weight: 700; cursor: grab; user-select: none; }
+    .draggable-item:active { cursor: grabbing; }
+    .interaction-tile { display: grid; place-items: center; width: 100%; min-height: 82px; border: 1px solid #dfe5f0; border-radius: 9px; padding: 12px; color: #526078; background: linear-gradient(145deg, #f8f9ff, #f4f6fb); font-size: 11px; font-weight: 700; text-align: center; transition: background .15s, border-color .15s, transform .15s; }
+    button.interaction-tile { cursor: pointer; }
+    .interaction-tile.is-active, .interaction-tile:hover { border-color: #9aabff; background: #eef1ff; color: var(--blue); }
+    .interaction-code { width: 100%; overflow-x: auto; margin: 0; padding: 9px 10px; border-radius: 7px; color: #45516a; background: #f7f8fc; font: 9px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
     .inline-status { color: #718098; font-size: 10px; }
     .demo-dialog { width: min(390px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 13px; padding: 22px; color: var(--ink); box-shadow: var(--shadow); }
     .demo-dialog::backdrop { background: #17233c66; backdrop-filter: blur(2px); }
@@ -277,42 +293,63 @@
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v10H9l-4 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Accessible role</h3><code>page.getByRole()</code></div></div>
             <p>Submit a real form with a semantic submit button and verify its success message.</p>
             <div class="snippet">await page.getByRole('button', { name: 'Submit project' }).click();<br>await expect(page.getByTestId('role-result')).toHaveText('Project submitted successfully.');</div>
+            <form class="locator-live demo-field" id="locator-project-form">
+              <label for="locator-project-name">Project name</label>
+              <input class="demo-input demo-target" id="locator-project-name" type="text" value="Playwright practice" required>
+              <button class="demo-button demo-target" type="submit">Submit project</button>
+              <span class="inline-status" id="role-result" data-testid="role-result" role="status" aria-live="polite">Ready to submit.</span>
+            </form>
             <div class="card-footer"><button class="try-button" data-try="role">Try locator ↗</button><span class="result-pill" data-result="role">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="text">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 6h14M5 10h14M5 14h9M5 18h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h3>Visible text</h3><code>page.getByText()</code></div></div>
             <p>Assert exact visible paragraph text without depending on its CSS or DOM path.</p>
             <div class="snippet">await expect(page.getByText('Ready to explore the component library.', { exact: true })).toBeVisible();</div>
+            <div class="locator-live"><p class="demo-text demo-target" id="locator-copy">Ready to explore the component library.</p></div>
             <div class="card-footer"><button class="try-button" data-try="text">Try locator ↗</button><span class="result-pill" data-result="text">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="label">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16M4 18.5h16M7 5.5v13M17 5.5v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Associated label</h3><code>page.getByLabel()</code></div></div>
             <p>Fill a labeled text field and verify the entered value.</p>
-            <div class="snippet">await page.getByLabel('Project name').fill('Playwright demo');<br>await expect(page.getByLabel('Project name')).toHaveValue('Playwright demo');</div>
+            <div class="snippet">await page.getByLabel('Email Address').fill('learner@example.com');<br>await expect(page.getByLabel('Email Address')).toHaveValue('learner@example.com');</div>
+            <form class="locator-live demo-field" id="locator-email-form" novalidate>
+              <label for="locator-email">Email Address:</label>
+              <input class="demo-input demo-target" id="locator-email" name="email" type="email" value="learner@example.com">
+            </form>
             <div class="card-footer"><button class="try-button" data-try="label">Try locator ↗</button><span class="result-pill" data-result="label">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="placeholder">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 10h10M7 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Input placeholder</h3><code>page.getByPlaceholder()</code></div></div>
-            <p>Search with the input hint, then assert the text remains in the search field.</p>
-            <div class="snippet">const search = page.getByPlaceholder('Search components');<br>await search.fill('buttons');<br>await expect(search).toHaveValue('buttons');</div>
+            <p>Find text inputs by their placeholder values; this sample includes a name and a phone field.</p>
+            <div class="snippet">await page.getByPlaceholder('Enter your full name').fill('Taylor Morgan');<br>await page.getByPlaceholder('Phone number (xxx-xxx-xxxx)').fill('555-123-4567');</div>
+            <div class="locator-live demo-field">
+              <input class="demo-input demo-target" id="locator-full-name" type="text" placeholder="Enter your full name">
+              <input class="demo-input demo-target" id="locator-phone" type="tel" placeholder="Phone number (xxx-xxx-xxxx)">
+            </div>
             <div class="card-footer"><button class="try-button" data-try="placeholder">Try locator ↗</button><span class="result-pill" data-result="placeholder">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="alt">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.5" stroke="currentColor" stroke-width="1.5"/><path d="m5 17 4-4 3 3 2-2 5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Image alt text</h3><code>page.getByAltText()</code></div></div>
             <p>Locate an image by accessible alternative text and verify it is visible.</p>
             <div class="snippet">await expect(page.getByAltText('Playwright learning path illustration')).toBeVisible();</div>
+            <div class="locator-live"><img class="demo-image demo-target" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234568ed'/%3E%3Cpath d='M13 13h15a8 8 0 0 1 0 16h-5m-10-16v22m0-12h14' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Playwright learning path illustration"></div>
             <div class="card-footer"><button class="try-button" data-try="alt">Try locator ↗</button><span class="result-pill" data-result="alt">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="title">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><h3>Title attribute</h3><code>page.getByTitle()</code></div></div>
             <p>Find and follow a titled link to the automation examples.</p>
             <div class="snippet">await page.getByTitle('Browse automation scenarios').click();<br>await expect(page).toHaveURL(/#scenarios$/);</div>
+            <div class="locator-live"><a class="text-link live-link demo-target" href="#scenarios" title="Browse automation scenarios">Browse automation scenarios ↗</a></div>
             <div class="card-footer"><button class="try-button" data-try="title">Try locator ↗</button><span class="result-pill" data-result="title">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="testid">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4 4 8l4 4M16 4l4 4-4 4M14.5 3l-5 10M6 17h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Test ID</h3><code>page.getByTestId()</code></div></div>
             <p>Assert a dedicated save-status message updated by its separate save action.</p>
             <div class="snippet">await page.getByRole('button', { name: 'Save status' }).click();<br>await expect(page.getByTestId('save-status')).toHaveText('Status saved successfully.');</div>
+            <div class="locator-live">
+              <button class="demo-button" id="save-status-button" type="button">Save status</button>
+              <p class="demo-text demo-target" id="save-status-message" data-testid="save-status" role="status" aria-live="polite">Not saved yet.</p>
+            </div>
             <div class="card-footer"><button class="try-button" data-try="testid">Try locator ↗</button><span class="result-pill" data-result="testid">Ready to try</span></div>
           </article>
         </div>
@@ -322,20 +359,10 @@
         <div class="section-head"><div><h2>Try a locator</h2><p>Run a small browser-side match and inspect the corresponding Playwright call.</p></div></div>
         <div class="lab-layout">
           <div class="panel">
-            <div class="panel-head"><strong>Live page elements</strong><span class="result-pill">Sample DOM</span></div>
+            <div class="panel-head"><strong>How to inspect the live examples</strong><span class="result-pill">Real page DOM</span></div>
             <div class="panel-body demo-targets">
-              <p class="demo-caption">Use the locator cards above to find the matching element here.</p>
-              <form id="locator-project-form" class="demo-field">
-                <label class="demo-caption" for="demo-name">Project name</label>
-                <input class="demo-input demo-target" id="demo-name" type="text" value="My project" required>
-                <button class="demo-button demo-target" type="submit">Submit project</button>
-              </form>
-              <p class="inline-status" id="role-result" data-testid="role-result" role="status" aria-live="polite">The accessibility check has not run yet.</p>
-              <p class="demo-text demo-target" id="locator-copy">Ready to explore the component library.</p>
-              <input class="demo-input demo-target" id="component-search" type="search" placeholder="Search components">
-              <div class="target-row"><img class="demo-image demo-target" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234568ed'/%3E%3Cpath d='M13 13h15a8 8 0 0 1 0 16h-5m-10-16v22m0-12h14' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Playwright learning path illustration"><span>Accessible illustration with alt text</span></div>
-              <div><a class="text-link demo-target" href="#scenarios" title="Browse automation scenarios">Browse automation scenarios ↗</a></div>
-              <div class="target-row"><button class="demo-button" id="save-status-button" type="button">Save status</button><p class="demo-text demo-target" id="save-status-message" data-testid="save-status" role="status" aria-live="polite">Not saved yet.</p></div>
+              <p class="demo-caption">Each locator card above contains its actual HTML example. Right-click a sample and choose Inspect, or press “Try locator” to highlight it and view the matching outerHTML here.</p>
+              <p class="demo-caption">Use the displayed Playwright call as a starting point for your own test; the examples are rendered in this page, not mock markup.</p>
             </div>
           </div>
           <div class="panel">
@@ -409,10 +436,33 @@
           </article>
           <article class="control-card">
             <h3>Drag &amp; drop</h3><p>Drag the sample item into the drop target.</p>
-            <div class="control-demo">
-              <div class="draggable-item" id="drag-item" draggable="true">Drag this card</div>
-              <div class="drop-zone" id="drop-zone" role="region" aria-label="Drop target">Drop it here</div>
+            <div class="control-demo drag-stage">
+              <div class="drag-endpoint">
+                <span class="drag-endpoint-label">DRAG THIS</span>
+                <div class="draggable-item" id="drag-item" draggable="true">Drag this card</div>
+              </div>
+              <div class="drag-endpoint">
+                <span class="drag-endpoint-label">DROP HERE</span>
+                <div class="drop-zone" id="drop-zone" role="region" aria-label="Drop target">Drop the card here</div>
+              </div>
             </div>
+            <pre class="interaction-code">const dropTarget = page.getByRole('region', { name: 'Drop target' });<br>await page.getByText('Drag this card').dragTo(dropTarget);<br>await expect(dropTarget).toContainText('Dropped: Drag this card');</pre>
+          </article>
+          <article class="control-card">
+            <h3>Double-click</h3><p>Double-click the target and check that its state changes.</p>
+            <div class="control-demo">
+              <button class="interaction-tile" id="double-click-target" type="button">Double-click this card</button>
+              <span class="inline-status" id="double-click-status" data-testid="double-click-status" role="status" aria-live="polite">Waiting for a double-click.</span>
+            </div>
+            <pre class="interaction-code">await page.getByRole('button', { name: 'Double-click this card' }).dblclick();<br>await expect(page.getByTestId('double-click-status')).toHaveText('Double-click registered successfully.');</pre>
+          </article>
+          <article class="control-card">
+            <h3>Mouse hover</h3><p>Move the pointer over the card to reveal its hover state.</p>
+            <div class="control-demo">
+              <div class="interaction-tile" id="hover-target" tabindex="0">Hover over this card</div>
+              <span class="inline-status" id="hover-status" data-testid="hover-status" role="status" aria-live="polite">Pointer is outside the card.</span>
+            </div>
+            <pre class="interaction-code">await page.getByText('Hover over this card').hover();<br>await expect(page.getByTestId('hover-status')).toHaveText('Pointer is over the card.');</pre>
           </article>
           <article class="control-card">
             <h3>Keyboard interaction</h3><p>Press Enter in the field to trigger its submit action.</p>
@@ -738,19 +788,19 @@ await expect(page.getByTestId('location-result'))
         find: () => [...document.querySelectorAll('#locator-copy')].filter(element => element.textContent.trim() === "Ready to explore the component library.")
       },
       label: {
-        code: "page.getByLabel('Project name')",
-        find: () => [...document.querySelectorAll('label[for="demo-name"]')].map(label => document.getElementById(label.htmlFor)).filter(Boolean),
+        code: "page.getByLabel('Email Address')",
+        find: () => [...document.querySelectorAll('label[for="locator-email"]')].map(label => document.getElementById(label.htmlFor)).filter(Boolean),
         perform: element => {
-          element.value = "Playwright demo";
+          element.value = "learner@example.com";
           element.setAttribute("value", element.value);
           element.dispatchEvent(new Event("input", { bubbles: true }));
         }
       },
       placeholder: {
-        code: "page.getByPlaceholder('Search components')",
-        find: () => [...document.querySelectorAll('input[placeholder="Search components"]')],
+        code: "page.getByPlaceholder('Enter your full name')",
+        find: () => [...document.querySelectorAll('input[placeholder="Enter your full name"]')],
         perform: element => {
-          element.value = "buttons";
+          element.value = "Taylor Morgan";
           element.setAttribute("value", element.value);
           element.dispatchEvent(new Event("input", { bubbles: true }));
         }
@@ -761,7 +811,7 @@ await expect(page.getByTestId('location-result'))
       },
       title: {
         code: "page.getByTitle('Browse automation scenarios')",
-        find: () => [...document.querySelectorAll('[title="Browse automation scenarios"]')],
+        find: () => [...document.querySelectorAll('#locators [title="Browse automation scenarios"]')],
         perform: element => element.click()
       },
       testid: {
@@ -1048,6 +1098,22 @@ await expect(page.getByTestId('location-result'))
         dropZone.textContent = `Dropped: ${droppedText}`;
         showToast("Drag and drop completed.");
       }
+    });
+
+    document.getElementById("double-click-target").addEventListener("dblclick", event => {
+      event.currentTarget.classList.add("is-active");
+      document.getElementById("double-click-status").textContent = "Double-click registered successfully.";
+      showToast("Double-click action completed.");
+    });
+
+    const hoverTarget = document.getElementById("hover-target");
+    hoverTarget.addEventListener("mouseenter", () => {
+      hoverTarget.classList.add("is-active");
+      document.getElementById("hover-status").textContent = "Pointer is over the card.";
+    });
+    hoverTarget.addEventListener("mouseleave", () => {
+      hoverTarget.classList.remove("is-active");
+      document.getElementById("hover-status").textContent = "Pointer is outside the card.";
     });
 
     document.getElementById("keyboard-form").addEventListener("submit", event => {
