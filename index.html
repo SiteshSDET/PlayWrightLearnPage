@@ -406,14 +406,21 @@
       </section>
 
       <section class="section" id="live-data">
-        <div class="section-head"><div><h2>Live variable data</h2><p>New sample values arrive continuously, just like a changing feed from an application.</p></div></div>
+        <div class="section-head"><div><h2>Live variable data</h2><p>Simulated browser-side values update continuously and reset when you refresh the page.</p></div></div>
         <div class="live-feed-panel" aria-label="Live sample data feed">
           <div class="live-feed-top"><strong>Incoming events</strong><span class="live-indicator" id="live-feed-status">Streaming</span></div>
           <div class="live-feed-content">
-            <p>Fresh readings are added every 2.5 seconds. The table keeps the latest six entries.</p>
+            <p>A sample reading arrives every 2.5 seconds. The table keeps the latest six entries without moving the page as it fills.</p>
             <table class="live-feed-table">
               <thead><tr><th scope="col">Received</th><th scope="col">Source</th><th scope="col">Value</th></tr></thead>
-              <tbody id="live-feed-rows" aria-live="polite" aria-relevant="additions"></tbody>
+              <tbody id="live-feed-rows" aria-live="polite" aria-relevant="additions">
+                <tr aria-hidden="true"><td></td><td></td><td></td></tr>
+                <tr aria-hidden="true"><td></td><td></td><td></td></tr>
+                <tr aria-hidden="true"><td></td><td></td><td></td></tr>
+                <tr aria-hidden="true"><td></td><td></td><td></td></tr>
+                <tr aria-hidden="true"><td></td><td></td><td></td></tr>
+                <tr aria-hidden="true"><td></td><td></td><td></td></tr>
+              </tbody>
             </table>
             <div class="live-feed-actions"><button type="button" id="live-feed-toggle" aria-pressed="false">Pause stream</button><span class="live-feed-count" id="live-feed-count">Waiting for first event…</span></div>
           </div>
