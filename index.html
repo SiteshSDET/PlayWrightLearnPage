@@ -48,11 +48,18 @@
     .crumb { color: #8490a4; font-size: 12px; }
     .crumb span { color: #c1c8d3; padding: 0 8px; }
     .top-badge { background: #eaf8f4; color: #279a7e; border-radius: 20px; padding: 6px 11px; font-size: 10px; font-weight: 700; }
-    .hero { border-radius: 17px; padding: clamp(24px, 4vw, 43px); position: relative; overflow: hidden; color: #fff; background: linear-gradient(112deg, #415fe0 0%, #5d69e9 48%, #8064de 100%); box-shadow: 0 16px 30px #5666df2b; }
-    .hero::after { content: ""; position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 1px solid #ffffff24; right: 7%; top: -190px; box-shadow: 0 0 0 33px #ffffff0b, 0 0 0 68px #ffffff0b; }
-    .eyebrow { font-size: 10px; letter-spacing: 1.45px; text-transform: uppercase; opacity: .8; font-weight: 750; }
-    h1 { font-size: clamp(27px, 4vw, 39px); line-height: 1.12; letter-spacing: -1.2px; margin: 11px 0 11px; }
+    .hero { border-radius: 20px; padding: clamp(28px, 5vw, 57px); position: relative; overflow: hidden; color: #fff; background: linear-gradient(112deg, #344fca 0%, #5365e7 49%, #8058d6 100%); box-shadow: 0 18px 40px #5666df38; }
+    .hero::before { content: "</>"; position: absolute; right: 8%; top: 16%; font: 800 clamp(70px, 12vw, 145px)/1 ui-monospace, monospace; letter-spacing: -15px; color: #ffffff10; transform: rotate(-8deg); }
+    .hero::after { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; border: 1px solid #ffffff24; right: 7%; top: -190px; box-shadow: 0 0 0 33px #ffffff0b, 0 0 0 68px #ffffff0b; }
+    .hero-content { position: relative; z-index: 1; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #ffffff3b; border-radius: 20px; background: #ffffff15; padding: 6px 10px; font-size: 9px; letter-spacing: 1.35px; text-transform: uppercase; font-weight: 750; }
+    h1 { font-size: clamp(31px, 4.7vw, 52px); line-height: 1.05; letter-spacing: -1.9px; margin: 17px 0 13px; }
     .hero p { color: #e5e9ff; margin: 0; max-width: 600px; font-size: 13px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 21px; }
+    .hero-cta { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #ffffff57; border-radius: 8px; padding: 9px 12px; color: white; font-size: 10px; font-weight: 750; transition: .18s ease; }
+    .hero-cta.primary { background: white; color: #435bd5; }
+    .hero-cta:hover { transform: translateY(-1px); background: #ffffff20; color: white; }
+    .hero-cta.primary:hover { background: #eef0ff; color: #435bd5; }
     .hero-stats { display: flex; gap: 25px; margin-top: 26px; }
     .hero-stat { display: flex; align-items: center; gap: 8px; color: #edf0ff; font-size: 10px; }
     .hero-stat b { color: #fff; font-size: 15px; }
@@ -86,6 +93,7 @@
     .demo-caption { color: var(--muted); font-size: 10px; margin: 0 0 2px; }
     .demo-button { border: 0; border-radius: 7px; padding: 8px 12px; background: var(--blue); color: white; font-size: 10px; font-weight: 700; }
     .demo-button:hover { background: var(--blue-dark); }
+    .demo-button:focus-visible, .hero-cta:focus-visible, .nav-link:focus-visible, .try-button:focus-visible { outline: 3px solid #90a2ff; outline-offset: 3px; }
     .demo-text { font-size: 11px; padding: 9px 10px; background: #f6f8fc; border-radius: 7px; margin: 0; }
     .demo-input { width: 100%; border: 1px solid #e2e7f0; border-radius: 7px; padding: 8px 10px; color: var(--ink); outline: none; font-size: 10px; }
     .demo-input:focus, .field input:focus, .field textarea:focus { border-color: #8297ff; box-shadow: 0 0 0 3px #5675f018; }
@@ -127,6 +135,12 @@
     .demo-dialog::backdrop { background: #17233c66; backdrop-filter: blur(2px); }
     .demo-dialog h3 { margin: 0 0 7px; font-size: 15px; }
     .demo-dialog p { margin: 0 0 16px; color: var(--muted); font-size: 11px; }
+    .frame-shell { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+    .frame-shell iframe { display: block; width: 100%; height: 120px; border: 0; background: #fff; }
+    .upload-demo { display: grid; gap: 8px; justify-items: start; }
+    .upload-demo input[type="file"] { max-width: 100%; font-size: 10px; color: #738098; }
+    .upload-result { color: #718098; font-size: 10px; overflow-wrap: anywhere; }
+    .upload-result.success { color: #199778; font-weight: 650; }
     .email-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 15px; }
     .email-panel { padding: 0; }
     .email-form { padding: 19px; }
@@ -146,6 +160,7 @@
     .remove-file { border: 0; background: none; color: #8994a7; padding: 0 2px; font-size: 14px; line-height: 1; }
     .remove-file:hover { color: #d05265; }
     .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .form-result { margin: 12px 0 0; border: 1px solid #b9eadb; border-radius: 8px; background: #effaf6; color: #19775f; padding: 10px 12px; font-size: 10px; }
     .send-button { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; padding: 10px 15px; color: white; background: var(--blue); box-shadow: 0 5px 13px #4568ed38; font-size: 10px; font-weight: 750; }
     .send-button:hover { background: var(--blue-dark); transform: translateY(-1px); }
     .send-button svg { width: 14px; height: 14px; }
@@ -219,13 +234,16 @@
         <div class="top-badge">● &nbsp;Playwright basics</div>
       </div>
       <section class="hero" id="overview">
-        <div class="eyebrow">A hands-on learning space</div>
-        <h1>Find the right element.<br>Build tests that last.</h1>
-        <p>Explore Playwright’s recommended locator strategies, try them against live elements, and practice the browser scenarios you’ll meet in real automation.</p>
+        <div class="hero-content">
+        <div class="eyebrow"><span aria-hidden="true">✦</span> Your hands-on Playwright learning path</div>
+        <h1>Learn by doing.<br>Test with confidence.</h1>
+        <p>A hands-on studio for browser automation. Explore locators, interact with real page elements, and practice the flows you’ll use in your own end-to-end tests.</p>
+        <div class="hero-actions"><a class="hero-cta primary" href="#locators">Explore locators <span aria-hidden="true">→</span></a><a class="hero-cta" href="#controls">Jump into practice</a></div>
         <div class="hero-stats">
           <div class="hero-stat"><b>07</b> recommended locators</div>
-          <div class="hero-stat"><b>08</b> common scenarios</div>
-          <div class="hero-stat"><b>01</b> interactive email form</div>
+          <div class="hero-stat"><b>20+</b> automation scenarios</div>
+          <div class="hero-stat"><b>15+</b> interactive controls</div>
+        </div>
         </div>
       </section>
 
@@ -364,7 +382,7 @@
             <h3>Drag &amp; drop</h3><p>Drag the sample item into the drop target.</p>
             <div class="control-demo">
               <div class="draggable-item" id="drag-item" draggable="true">Drag this card</div>
-              <div class="drop-zone" id="drop-zone" aria-label="Drop target">Drop it here</div>
+              <div class="drop-zone" id="drop-zone" role="region" aria-label="Drop target">Drop it here</div>
             </div>
           </article>
           <article class="control-card">
@@ -388,7 +406,19 @@
           </article>
           <article class="control-card">
             <h3>New window / popup &amp; download</h3><p>Open a popup window or download a sample text file.</p>
-            <div class="control-demo"><button class="demo-button" id="open-popup" type="button">Open popup</button><button class="demo-button" id="download-demo" type="button">Download sample</button><span class="inline-status" id="popup-status" aria-live="polite"></span></div>
+            <div class="control-demo"><button class="demo-button" id="open-popup" type="button">Open popup window</button><button class="demo-button" id="open-tab" type="button">Open new tab</button><button class="demo-button" id="download-demo" type="button">Download sample</button><span class="inline-status" id="popup-status" aria-live="polite"></span></div>
+          </article>
+          <article class="control-card">
+            <h3>File upload</h3><p>Choose one or more local files; the browser reads file names and sizes, without uploading them to a server.</p>
+            <div class="upload-demo">
+              <label class="upload-button" for="practice-upload">Choose files</label>
+              <input id="practice-upload" type="file" multiple aria-label="Choose files to upload">
+              <span class="upload-result" id="upload-result" data-testid="upload-result" role="status">No files selected.</span>
+            </div>
+          </article>
+          <article class="control-card">
+            <h3>Iframe / frame locator</h3><p>Interact with a real same-origin embedded form, then verify its result inside the frame.</p>
+            <div class="frame-shell"><iframe id="practice-frame" title="Interactive iframe profile form" srcdoc="&lt;!doctype html&gt;&lt;html lang='en'&gt;&lt;head&gt;&lt;meta name='viewport' content='width=device-width, initial-scale=1'&gt;&lt;style&gt;body{font:12px system-ui,sans-serif;color:#17233c;margin:12px}form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}label{display:grid;gap:4px;color:#536078;font-size:10px}input{border:1px solid #e2e7f0;border-radius:6px;padding:7px;font:inherit}button{border:0;border-radius:6px;background:#4568ed;color:white;padding:8px;font:600 10px system-ui;cursor:pointer}output{color:#199778;font-size:10px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form id='frame-form'&gt;&lt;label for='frame-name'&gt;Frame name&lt;input id='frame-name' placeholder='Enter a name' required&gt;&lt;/label&gt;&lt;button type='submit'&gt;Save in frame&lt;/button&gt;&lt;output id='frame-status' role='status'&gt;&lt;/output&gt;&lt;/form&gt;&lt;script&gt;document.getElementById('frame-form').addEventListener('submit',e=&gt;{e.preventDefault();document.getElementById('frame-status').textContent='Saved '+document.getElementById('frame-name').value+' inside the iframe.'})&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
           </article>
           <article class="control-card">
             <h3>Browser notification permission</h3><p>Request notification permission only after a click. Requires HTTPS or localhost and browser support.</p>
@@ -411,8 +441,10 @@ await expect(page.getByLabel('Accept terms'))
           <article class="scenario"><div class="scenario-content"><h3>Set a slider</h3><p>Fill range controls and assert the chosen value.</p></div><pre>const volume = page.getByRole('slider', {
   name: 'Volume'
 });
-await volume.fill('70');
-await expect(volume).toHaveValue('70');</pre></article>
+          await volume.focus();
+          for (let step = 0; step < 35; step++)
+            await volume.press('ArrowRight');
+          await expect(volume).toHaveValue('70');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Navigate accessible tabs</h3><p>Select a tab by role, then assert its panel.</p></div><pre>await page.getByRole('tab', {
   name: 'Activity'
 }).click();
@@ -429,17 +461,23 @@ await row.getByRole('button', { name: 'Edit' })
           <article class="scenario"><div class="scenario-content"><h3>Work with a dialog</h3><p>Register the dialog handler before the action that opens it.</p></div><pre>page.once('dialog', dialog =&gt;
   dialog.accept());
 await page.getByRole('button', {
-  name: 'Delete'
+  name: 'Alert'
 }).click();</pre></article>
-          <article class="scenario"><div class="scenario-content"><h3>Upload files</h3><p>Set files on the file input directly; no operating-system picker is needed.</p></div><pre>await page.getByLabel('Choose file')
+          <article class="scenario"><div class="scenario-content"><h3>Upload files</h3><p>Set files on the file input directly; no operating-system picker is needed.</p></div><pre>await page.getByLabel('Choose files to upload')
   .setInputFiles('fixtures/report.pdf');
-await expect(page.getByText('report.pdf'))
-  .toBeVisible();</pre></article>
+await expect(page.getByTestId('upload-result'))
+  .toContainText('report.pdf');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Clear uploaded files</h3><p>Reset a file input when testing the empty state or retry flow.</p></div><pre>const upload = page.getByLabel('Choose files to upload');
+await upload.setInputFiles('fixtures/report.pdf');
+await upload.setInputFiles([]);
+await expect(page.getByTestId('upload-result'))
+  .toHaveText('No files selected.');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Handle a new tab / window</h3><p>Wait for the popup event, then use its page just like any other tab.</p></div><pre>const popupPromise = page.waitForEvent('popup');
-await page.getByRole('link', { name: 'Open' })
+await page.getByRole('button', { name: 'Open popup window' })
   .click();
 const popup = await popupPromise;
-await popup.waitForLoadState();</pre></article>
+await popup.waitForLoadState();
+await expect(popup).toHaveTitle('Playwright popup demo');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Handle a popup from context</h3><p>Use the browser context when a popup is opened by a different page.</p></div><pre>const pagePromise = context.waitForEvent('page');
 await page.getByRole('button', {
   name: 'Open popup'
@@ -463,15 +501,16 @@ await page.goto('https://example.com');</pre></article>
 await expect(page.getByRole('status'))
   .toHaveText('Your changes are saved.');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Drag and drop</h3><p>Use locator dragTo for ordinary draggable page elements.</p></div><pre>await page.getByText('Drag this card')
-  .dragTo(page.getByLabel('Drop target'));
-await expect(page.getByLabel('Drop target'))
+            .dragTo(page.getByRole('region', { name: 'Drop target' }));
+          await expect(page.getByRole('region', { name: 'Drop target' }))
   .toContainText('Dropped: Drag this card');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Handle downloads</h3><p>Wait for the download event around the click that starts it.</p></div><pre>const downloadPromise = page.waitForEvent('download');
 await page.getByRole('button', {
-  name: 'Download report'
+  name: 'Download sample'
 }).click();
 const download = await downloadPromise;
-console.log(download.suggestedFilename());</pre></article>
+expect(download.suggestedFilename())
+  .toBe('locator-lab-sample.txt');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Mock an API response</h3><p>Intercept a request to test loading, success, or error states.</p></div><pre>await page.route('**/api/profile', route =&gt;
   route.fulfill({
     json: { name: 'Taylor', plan: 'Pro' }
@@ -481,8 +520,8 @@ await page.goto('/profile');</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Use keyboard shortcuts</h3><p>Send keys through the page or a focused locator.</p></div><pre>await page.getByLabel('Quick command')
   .fill('run tests');
 await page.keyboard.press('Enter');
-await expect(page.getByRole('status'))
-  .toContainText('run tests');</pre></article>
+await expect(page.getByText('Command received: run tests'))
+  .toBeVisible();</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Emulate a device</h3><p>Configure viewport and touch behavior through a browser context.</p></div><pre>const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
   isMobile: true,
@@ -496,12 +535,40 @@ await expect(page).toHaveURL(/account/);
 await expect(page.getByRole('heading', {
   name: 'Account'
 })).toBeVisible();</pre></article>
-          <article class="scenario"><div class="scenario-content"><h3>Target an iframe</h3><p>Use a frame locator to scope all queries inside an embedded document.</p></div><pre>const frame = page.frameLocator('#payment-frame');
-await frame.getByLabel('Card number')
-  .fill('4242424242424242');
-await frame.getByRole('button', { name: 'Pay' })
-  .click();</pre></article>
-          <article class="scenario"><div class="scenario-content"><h3>Check a checkbox</h3><p>Prefer accessible labels and assertions that express the expected state.</p></div><pre>const updates = page.getByLabel('Email updates');
+         <article class="scenario"><div class="scenario-content"><h3>Capture a screenshot</h3><p>Save a full-page screenshot for visual review or test artifacts.</p></div><pre>await page.screenshot({
+ path: 'artifacts/page.png',
+ fullPage: true
+});</pre></article>
+         <article class="scenario"><div class="scenario-content"><h3>Inspect network requests</h3><p>Wait for an API response and inspect its status.</p></div><pre>const responsePromise = page.waitForResponse(
+ response =&gt; response.url().includes('/api/items')
+);
+await page.getByRole('button', { name: 'Refresh' }).click();
+const response = await responsePromise;
+expect(response.ok()).toBeTruthy();</pre></article>
+         <article class="scenario"><div class="scenario-content"><h3>Start and stop tracing</h3><p>Record actions, DOM snapshots, and network activity for debugging.</p></div><pre>await context.tracing.start({
+ screenshots: true,
+ snapshots: true
+});
+await page.goto('https://example.com');
+await context.tracing.stop({ path: 'trace.zip' });</pre></article>
+         <article class="scenario"><div class="scenario-content"><h3>Test offline behavior</h3><p>Emulate a dropped network connection and verify your fallback UI.</p></div><pre>await context.setOffline(true);
+await page.reload();
+await expect(page.getByRole('alert'))
+ .toContainText('You are offline');
+await context.setOffline(false);</pre></article>
+         <article class="scenario"><div class="scenario-content"><h3>Manage browser storage</h3><p>Clear cookies between tests or start with a clean context.</p></div><pre>await context.clearCookies();
+await page.evaluate(() =&gt; localStorage.clear());
+await page.reload();
+await expect(page.getByText('Welcome'))
+ .toBeVisible();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Target an iframe</h3><p>Scope locators to the interactive embedded form and assert its frame status.</p></div><pre>const frame = page.frameLocator('#practice-frame');
+await frame.getByLabel('Frame name')
+  .fill('Taylor');
+await frame.getByRole('button', { name: 'Save in frame' })
+  .click();
+await expect(frame.getByRole('status'))
+  .toHaveText('Saved Taylor inside the iframe.');</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Check a checkbox</h3><p>Prefer accessible labels and assertions that express the expected state.</p></div><pre>const updates = page.getByLabel('Product updates');
 await updates.check();
 await expect(updates).toBeChecked();</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Handle a select menu</h3><p>Use the associated label to choose an option accessibly.</p></div><pre>await page.getByLabel('Environment')
@@ -516,7 +583,7 @@ await expect(page.getByLabel('Environment'))
         <div class="email-wrap">
           <div class="panel email-panel">
             <div class="panel-head"><strong>New message</strong><span class="result-pill">Form locator practice</span></div>
-            <form class="email-form" id="email-form">
+            <form class="email-form" id="email-form" novalidate>
               <div class="field">
                 <label for="to-email">To</label>
                 <input id="to-email" name="to" type="text" autocomplete="email" placeholder="name@example.com, teammate@example.com" required aria-describedby="recipient-hint">
@@ -548,6 +615,7 @@ await expect(page.getByLabel('Environment'))
                 <button class="send-button" type="submit"><svg viewBox="0 0 24 24" fill="none"><path d="m21 3-7.5 18-3.4-7.1L3 10.5 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.1 13.9 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Open email app</button>
                 <span class="local-note">Your mail app opens; review and click Send there.</span>
               </div>
+              <p class="form-result" id="email-result" data-testid="email-result" role="status" hidden></p>
             </form>
           </div>
           <aside class="email-aside">
@@ -651,6 +719,7 @@ await expect(page.getByLabel('Environment'))
         tab.tabIndex = selected ? 0 : -1;
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
       });
+      showToast(`${activeTab.textContent} tab selected.`);
     }
 
     const range = document.getElementById("volume-range");
@@ -658,6 +727,7 @@ await expect(page.getByLabel('Environment'))
       document.getElementById("volume-output").value = range.value;
       document.getElementById("volume-output").textContent = range.value;
     });
+    range.addEventListener("change", () => showToast(`Volume set to ${range.value}.`));
 
     const dragItem = document.getElementById("drag-item");
     const dropZone = document.getElementById("drop-zone");
@@ -674,16 +744,27 @@ await expect(page.getByLabel('Environment'))
       event.preventDefault();
       dropZone.classList.remove("drag-over");
       const droppedText = event.dataTransfer.getData("text/plain");
-      if (droppedText) dropZone.textContent = `Dropped: ${droppedText}`;
+      if (droppedText) {
+        dropZone.textContent = `Dropped: ${droppedText}`;
+        showToast("Drag and drop completed.");
+      }
     });
 
     document.getElementById("keyboard-form").addEventListener("submit", event => {
       event.preventDefault();
       const command = document.getElementById("keyboard-input").value.trim();
-      if (command) document.getElementById("keyboard-status").textContent = `Command received: ${command}`;
+      if (!command) {
+        showToast("Enter a command before submitting.", true);
+        return;
+      }
+      document.getElementById("keyboard-status").textContent = `Command received: ${command}`;
+      showToast("Command submitted successfully.");
     });
 
-    document.getElementById("alert-button").addEventListener("click", () => window.alert("This is a demo alert."));
+    document.getElementById("alert-button").addEventListener("click", () => {
+      window.alert("This is a demo alert.");
+      showToast("Alert dismissed successfully.");
+    });
     document.getElementById("confirm-button").addEventListener("click", () => {
       const accepted = window.confirm("Do you want to continue?");
       showToast(accepted ? "You confirmed the action." : "You cancelled the action.");
@@ -694,20 +775,41 @@ await expect(page.getByLabel('Environment'))
     });
 
     const demoDialog = document.getElementById("demo-dialog");
-    document.getElementById("open-dialog").addEventListener("click", () => demoDialog.showModal());
-    document.getElementById("close-dialog").addEventListener("click", () => demoDialog.close());
+    document.getElementById("open-dialog").addEventListener("click", () => {
+      demoDialog.showModal();
+      showToast("Dialog opened.");
+    });
+    document.getElementById("close-dialog").addEventListener("click", () => {
+      demoDialog.close();
+      showToast("Dialog closed.");
+    });
 
     document.getElementById("open-popup").addEventListener("click", () => {
       const popup = window.open("", "locatorLabPopup", "popup,width=440,height=320");
       const status = document.getElementById("popup-status");
       if (!popup) {
         status.textContent = "Popup blocked by browser.";
+        showToast("Popup was blocked. Allow popups for this site and try again.", true);
         return;
       }
       popup.document.title = "Playwright popup demo";
       popup.document.body.innerHTML = "<main style=\"font:16px system-ui;padding:24px;color:#17233c\"><h1>Popup window</h1><p>This is a new browser window opened by the demo.</p></main>";
       status.textContent = "Popup opened.";
+      showToast("Popup window opened successfully.");
       popup.focus();
+    });
+    document.getElementById("open-tab").addEventListener("click", () => {
+      const newTab = window.open("", "_blank");
+      const status = document.getElementById("popup-status");
+      if (!newTab) {
+        status.textContent = "New tab blocked by browser.";
+        showToast("New tab was blocked. Allow popups for this site and try again.", true);
+        return;
+      }
+      newTab.document.title = "Playwright popup demo";
+      newTab.document.body.innerHTML = "<main style=\"font:16px system-ui;padding:24px;color:#17233c\"><h1>New browser tab</h1><p>This tab was opened by the Playwright practice page.</p></main>";
+      status.textContent = "New tab opened.";
+      showToast("New browser tab opened successfully.");
     });
     document.getElementById("download-demo").addEventListener("click", () => {
       const file = new Blob(["Playwright Locator Lab sample download.\n"], { type: "text/plain" });
@@ -716,22 +818,43 @@ await expect(page.getByLabel('Environment'))
       link.href = url;
       link.download = "locator-lab-sample.txt";
       link.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       document.getElementById("popup-status").textContent = "Sample download started.";
+      showToast("Sample download started successfully.");
+    });
+
+    document.getElementById("practice-upload").addEventListener("change", event => {
+      const files = [...event.currentTarget.files];
+      const result = document.getElementById("upload-result");
+      if (files.length === 0) {
+        result.classList.remove("success");
+        result.textContent = "No files selected.";
+        return;
+      }
+      result.classList.add("success");
+      result.textContent = `Selected: ${files.map(file => file.name).join(", ")}. These files stay on your device.`;
+      showToast(`${files.length} file${files.length === 1 ? "" : "s"} selected. No files were uploaded.`);
     });
 
     document.getElementById("permission-button").addEventListener("click", async () => {
       const status = document.getElementById("permission-status");
       if (!("Notification" in window)) {
         status.textContent = "Notifications are not supported here.";
+        showToast("This browser does not support notifications.", true);
         return;
       }
       try {
         const permission = await Notification.requestPermission();
         status.textContent = `Permission: ${permission}`;
-        if (permission === "granted") new Notification("Permission granted", { body: "Browser notifications are enabled for this site." });
+        if (permission === "granted") {
+          new Notification("Permission granted", { body: "Browser notifications are enabled for this site." });
+          showToast("Notification permission granted.");
+        } else {
+          showToast(`Notification permission ${permission}.`, permission === "denied");
+        }
       } catch (error) {
         status.textContent = `Permission request failed: ${error.message}`;
+        showToast("Could not request notification permission.", true);
       }
     });
     if ("Notification" in window) {
@@ -769,8 +892,10 @@ await expect(page.getByLabel('Environment'))
         remove.setAttribute("aria-label", `Remove ${file.name}`);
         remove.textContent = "×";
         remove.addEventListener("click", () => {
+          const removedName = selectedFiles[index].name;
           selectedFiles.splice(index, 1);
           renderFiles();
+          showToast(`${removedName} removed from the email draft.`);
         });
         chip.append(name, remove);
         fileList.append(chip);
@@ -797,6 +922,7 @@ await expect(page.getByLabel('Environment'))
       selectedFiles = uniqueFiles;
       renderFiles();
       attachmentInput.value = "";
+      if (incoming.length > 0) showToast(`${incoming.length} attachment${incoming.length === 1 ? "" : "s"} added to the draft.`);
     });
 
     bodyField.addEventListener("input", () => {
@@ -810,12 +936,18 @@ await expect(page.getByLabel('Environment'))
       const validEmail = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
       const invalid = addresses.length === 0 || addresses.some(address => !validEmail.test(address));
       recipient.setCustomValidity(invalid ? "Enter valid email addresses separated by commas." : "");
-      if (!form.reportValidity()) return;
+      if (!form.reportValidity()) {
+        showToast("Check the highlighted fields before opening your email app.", true);
+        return;
+      }
 
       const subject = document.getElementById("email-subject").value;
       const body = bodyField.value;
       const mailto = `mailto:${addresses.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      showToast("Opening your email app. Review the message and click Send there.");
+      const emailResult = document.getElementById("email-result");
+      emailResult.hidden = false;
+      emailResult.textContent = `Draft prepared for ${addresses.join(", ")}. Your email app must open; review the message and click Send to deliver it. Attachments need to be added in that app.`;
+      showToast("Email draft prepared. Click Send in your email app to deliver.");
       window.location.href = mailto;
     });
   </script>
