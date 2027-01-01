@@ -171,8 +171,8 @@
     .email-aside h3 { font-size: 11px; margin: 0 0 6px; }
     .email-aside p { color: #7a849a; font-size: 10px; margin: 0 0 13px; }
     .aside-tag { color: #6b63bc; background: #fff; border-radius: 6px; display: inline-block; padding: 5px 7px; font-size: 9px; font-weight: 700; }
-    .toast { position: fixed; right: 22px; bottom: 22px; max-width: min(390px, calc(100vw - 36px)); background: #1e2944; color: white; border-radius: 10px; padding: 12px 15px; box-shadow: var(--shadow); z-index: 10; font-size: 11px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast { position: fixed; top: 18px; left: 50%; width: max-content; max-width: min(480px, calc(100vw - 32px)); background: #1e2944; color: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); z-index: 20; font-size: 11px; opacity: 0; transform: translate(-50%, -10px); pointer-events: none; transition: .2s ease; text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .toast.error { background: #a63e52; }
     footer { border-top: 1px solid var(--line); margin-top: 35px; padding-top: 17px; display: flex; justify-content: space-between; gap: 12px; color: #96a0b0; font-size: 9px; }
     @media (max-width: 940px) {
@@ -405,8 +405,8 @@
             <div class="control-demo"><button class="demo-button" id="open-dialog" type="button">Open dialog</button><span class="inline-status">Try Escape to close.</span></div>
           </article>
           <article class="control-card">
-            <h3>New window / popup &amp; download</h3><p>Open a popup window or download a sample text file.</p>
-            <div class="control-demo"><button class="demo-button" id="open-popup" type="button">Open popup window</button><button class="demo-button" id="open-tab" type="button">Open new tab</button><button class="demo-button" id="download-demo" type="button">Download sample</button><span class="inline-status" id="popup-status" aria-live="polite"></span></div>
+            <h3>New window / popup &amp; download</h3><p>Open one or two independently validated windows/tabs, or download a sample. Allow popups in your browser to open multiple at once.</p>
+            <div class="control-demo"><button class="demo-button" id="open-popup" type="button">Open popup window</button><button class="demo-button" id="open-two-popups" type="button">Open 2 popup windows</button><button class="demo-button" id="open-tab" type="button">Open new tab</button><button class="demo-button" id="open-two-tabs" type="button">Open 2 tabs</button><button class="demo-button" id="download-demo" type="button">Download sample</button><span class="inline-status" id="popup-status" aria-live="polite"></span></div>
           </article>
           <article class="control-card">
             <h3>File upload</h3><p>Choose one or more local files; the browser reads file names and sizes, without uploading them to a server.</p>
@@ -477,7 +477,30 @@ await page.getByRole('button', { name: 'Open popup window' })
   .click();
 const popup = await popupPromise;
 await popup.waitForLoadState();
-await expect(popup).toHaveTitle('Playwright popup demo');</pre></article>
+await expect(popup).toHaveTitle('Playwright popup demo');
+await expect(popup.getByRole('heading', {
+  name: 'Popup window'
+})).toBeVisible();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Validate multiple popup windows</h3><p>Capture both popup pages from the browser context and verify their unique content.</p></div><pre>const popups = [];
+context.on('page', popup =&gt; popups.push(popup));
+await page.getByRole('button', {
+  name: 'Open 2 popup windows'
+}).click();
+await expect.poll(() =&gt; popups.length).toBe(2);
+await expect(popups[0]).toHaveTitle('Locator Lab popup 1');
+await expect(popups[0].getByRole('heading', {
+  name: 'Popup window 1'
+})).toBeVisible();</pre></article>
+          <article class="scenario"><div class="scenario-content"><h3>Validate multiple tabs</h3><p>Listen on the browser context, open tabs together, then verify both pages.</p></div><pre>const pages = [];
+context.on('page', popup =&gt; pages.push(popup));
+await page.getByRole('button', {
+  name: 'Open 2 tabs'
+}).click();
+await expect.poll(() =&gt; pages.length).toBe(2);
+await expect(pages[0]).toHaveTitle('Locator Lab tab 1');
+await expect(pages[1].getByRole('heading', {
+  name: 'Practice tab 2'
+})).toBeVisible();</pre></article>
           <article class="scenario"><div class="scenario-content"><h3>Handle a popup from context</h3><p>Use the browser context when a popup is opened by a different page.</p></div><pre>const pagePromise = context.waitForEvent('page');
 await page.getByRole('button', {
   name: 'Open popup'
@@ -803,6 +826,24 @@ await expect(page.getByLabel('Environment'))
       if (event.source !== practiceFrame.contentWindow || event.data?.type !== "locator-lab-frame-saved") return;
       showToast("Iframe form submitted successfully.");
     });
+    function openPracticeWindow(title, heading, detail, features = "") {
+      const child = window.open("", "_blank", features);
+      if (!child) return null;
+      child.document.title = title;
+      const main = child.document.createElement("main");
+      main.style.cssText = "font:16px system-ui;padding:28px;color:#17233c";
+      const titleElement = child.document.createElement("h1");
+      titleElement.textContent = heading;
+      const detailElement = child.document.createElement("p");
+      detailElement.textContent = detail;
+      const validation = child.document.createElement("p");
+      validation.id = "window-validation";
+      validation.textContent = "Validation: page loaded successfully.";
+      validation.style.cssText = "color:#18866d;font-size:13px";
+      main.append(titleElement, detailElement, validation);
+      child.document.body.replaceChildren(main);
+      return child;
+    }
     document.getElementById("open-dialog").addEventListener("click", () => {
       demoDialog.showModal();
       showToast("Dialog opened.");
@@ -813,31 +854,65 @@ await expect(page.getByLabel('Environment'))
     });
 
     document.getElementById("open-popup").addEventListener("click", () => {
-      const popup = window.open("", "locatorLabPopup", "popup,width=440,height=320");
       const status = document.getElementById("popup-status");
+      const popup = openPracticeWindow("Playwright popup demo", "Popup window", "This popup opened from the Playwright practice page.", "popup,width=440,height=320");
       if (!popup) {
         status.textContent = "Popup blocked by browser.";
         showToast("Popup was blocked. Allow popups for this site and try again.", true);
         return;
       }
-      popup.document.title = "Playwright popup demo";
-      popup.document.body.innerHTML = "<main style=\"font:16px system-ui;padding:24px;color:#17233c\"><h1>Popup window</h1><p>This is a new browser window opened by the demo.</p></main>";
-      status.textContent = "Popup opened.";
-      showToast("Popup window opened successfully.");
+      const valid = popup.document.title === "Playwright popup demo" && popup.document.querySelector("h1")?.textContent === "Popup window";
+      status.textContent = valid ? "Popup opened and validated: title and heading match." : "Popup opened, but validation failed.";
+      showToast(valid ? "Popup opened and validated successfully." : "Popup opened, but validation failed.", !valid);
       popup.focus();
     });
-    document.getElementById("open-tab").addEventListener("click", () => {
-      const newTab = window.open("", "_blank");
+    document.getElementById("open-two-popups").addEventListener("click", () => {
       const status = document.getElementById("popup-status");
+      const first = openPracticeWindow("Locator Lab popup 1", "Popup window 1", "First popup: ready for automation validation.", "popup,width=440,height=320");
+      const second = openPracticeWindow("Locator Lab popup 2", "Popup window 2", "Second popup: ready for automation validation.", "popup,width=440,height=320");
+      if (!first || !second) {
+        first?.close();
+        second?.close();
+        status.textContent = "One or more popups were blocked.";
+        showToast("Could not open both windows. Allow popups for this site and try again.", true);
+        return;
+      }
+      const valid = first.document.title === "Locator Lab popup 1"
+        && first.document.querySelector("h1")?.textContent === "Popup window 1"
+        && second.document.title === "Locator Lab popup 2"
+        && second.document.querySelector("h1")?.textContent === "Popup window 2";
+      status.textContent = valid ? "Both popup windows opened and validated." : "Popup window validation failed.";
+      showToast(valid ? "Both popup windows opened and validated successfully." : "Popup window validation failed.", !valid);
+    });
+    document.getElementById("open-tab").addEventListener("click", () => {
+      const status = document.getElementById("popup-status");
+      const newTab = openPracticeWindow("Playwright popup demo", "New browser tab", "This tab opened from the Playwright practice page.");
       if (!newTab) {
         status.textContent = "New tab blocked by browser.";
         showToast("New tab was blocked. Allow popups for this site and try again.", true);
         return;
       }
-      newTab.document.title = "Playwright popup demo";
-      newTab.document.body.innerHTML = "<main style=\"font:16px system-ui;padding:24px;color:#17233c\"><h1>New browser tab</h1><p>This tab was opened by the Playwright practice page.</p></main>";
-      status.textContent = "New tab opened.";
-      showToast("New browser tab opened successfully.");
+      const valid = newTab.document.title === "Playwright popup demo" && newTab.document.querySelector("h1")?.textContent === "New browser tab";
+      status.textContent = valid ? "New tab opened and validated: title and heading match." : "New tab opened, but validation failed.";
+      showToast(valid ? "New tab opened and validated successfully." : "New tab opened, but validation failed.", !valid);
+    });
+    document.getElementById("open-two-tabs").addEventListener("click", () => {
+      const status = document.getElementById("popup-status");
+      const first = openPracticeWindow("Locator Lab tab 1", "Practice tab 1", "First tab: ready for automation validation.");
+      const second = openPracticeWindow("Locator Lab tab 2", "Practice tab 2", "Second tab: ready for automation validation.");
+      if (!first || !second) {
+        first?.close();
+        second?.close();
+        status.textContent = "One or more tabs were blocked.";
+        showToast("Could not open both tabs. Allow popups for this site and try again.", true);
+        return;
+      }
+      const valid = first.document.title === "Locator Lab tab 1"
+        && first.document.querySelector("h1")?.textContent === "Practice tab 1"
+        && second.document.title === "Locator Lab tab 2"
+        && second.document.querySelector("h1")?.textContent === "Practice tab 2";
+      status.textContent = valid ? "Both tabs opened and validated." : "Tab validation failed.";
+      showToast(valid ? "Both tabs opened and validated successfully." : "Tab validation failed.", !valid);
     });
     document.getElementById("download-demo").addEventListener("click", () => {
       const file = new Blob(["Playwright Locator Lab sample download.\n"], { type: "text/plain" });
