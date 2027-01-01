@@ -94,9 +94,12 @@
     .demo-button { border: 0; border-radius: 7px; padding: 8px 12px; background: var(--blue); color: white; font-size: 10px; font-weight: 700; }
     .demo-button:hover { background: var(--blue-dark); }
     .demo-button:focus-visible, .hero-cta:focus-visible, .nav-link:focus-visible, .try-button:focus-visible { outline: 3px solid #90a2ff; outline-offset: 3px; }
+    .demo-target { border-radius: 7px; transition: box-shadow .15s, background-color .15s; }
+    .demo-target.is-inspected { box-shadow: 0 0 0 3px #8da1ff; background-color: #edf1ff; }
     .demo-text { font-size: 11px; padding: 9px 10px; background: #f6f8fc; border-radius: 7px; margin: 0; }
     .demo-input { width: 100%; border: 1px solid #e2e7f0; border-radius: 7px; padding: 8px 10px; color: var(--ink); outline: none; font-size: 10px; }
     .demo-input:focus, .field input:focus, .field textarea:focus { border-color: #8297ff; box-shadow: 0 0 0 3px #5675f018; }
+    .demo-field { display: grid; gap: 6px; }
     .demo-image { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; vertical-align: middle; }
     .target-row { display: flex; align-items: center; gap: 10px; }
     .target-row span { color: var(--muted); font-size: 10px; }
@@ -107,6 +110,9 @@
     .console-line .prompt { color: #8395ff; }
     .console-line .success { color: #72dfbf; }
     .console-line .subtle { color: #8d98b5; }
+    .dom-inspector { padding: 12px 15px 15px; background: #151c31; border-top: 1px solid #333c56; }
+    .dom-inspector strong { display: block; color: #9da8c8; font-size: 10px; font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+    .dom-inspector pre { margin: 0; color: #b7c8ff; font: 10px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
     .scenarios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .scenario { background: #fff; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
     .scenario-content { padding: 14px; }
@@ -269,8 +275,8 @@
         <div class="locator-grid">
           <article class="locator-card" data-card="role">
             <div class="locator-top"><span class="locator-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v10H9l-4 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Accessible role</h3><code>page.getByRole()</code></div></div>
-            <p>Use a real action button, then assert the live result after the click.</p>
-            <div class="snippet">await page.getByRole('button', { name: 'Run accessibility check' }).click();<br>await expect(page.getByTestId('role-result')).toHaveText('Accessibility check passed.');</div>
+            <p>Submit a real form with a semantic submit button and verify its success message.</p>
+            <div class="snippet">await page.getByRole('button', { name: 'Submit project' }).click();<br>await expect(page.getByTestId('role-result')).toHaveText('Project submitted successfully.');</div>
             <div class="card-footer"><button class="try-button" data-try="role">Try locator ↗</button><span class="result-pill" data-result="role">Ready to try</span></div>
           </article>
           <article class="locator-card" data-card="text">
@@ -319,24 +325,26 @@
             <div class="panel-head"><strong>Live page elements</strong><span class="result-pill">Sample DOM</span></div>
             <div class="panel-body demo-targets">
               <p class="demo-caption">Use the locator cards above to find the matching element here.</p>
-              <button class="demo-button" type="button" data-demo-role="button">Run accessibility check</button>
-              <p class="demo-text" data-demo-text>Ready to explore the component library.</p>
+              <form id="locator-project-form" class="demo-field">
+                <label class="demo-caption" for="demo-name">Project name</label>
+                <input class="demo-input demo-target" id="demo-name" type="text" value="My project" required>
+                <button class="demo-button demo-target" type="submit">Submit project</button>
+              </form>
               <p class="inline-status" id="role-result" data-testid="role-result" role="status" aria-live="polite">The accessibility check has not run yet.</p>
-              <label class="demo-caption" for="demo-name">Project name</label>
-              <input class="demo-input" id="demo-name" type="text" value="My project" data-demo-label>
-              <input class="demo-input" id="component-search" type="search" placeholder="Search components" data-demo-placeholder>
-              <div class="target-row"><img class="demo-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234568ed'/%3E%3Cpath d='M13 13h15a8 8 0 0 1 0 16h-5m-10-16v22m0-12h14' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Playwright learning path illustration"><span>Accessible illustration with alt text</span></div>
-              <div><a class="text-link" href="#scenarios" title="Browse automation scenarios" data-demo-title>Browse automation scenarios ↗</a></div>
-              <div class="target-row"><button class="demo-button" type="button" data-demo-save>Save status</button><p class="demo-text" id="save-status-message" data-testid="save-status" data-demo-testid role="status" aria-live="polite">Not saved yet.</p></div>
+              <p class="demo-text demo-target" id="locator-copy">Ready to explore the component library.</p>
+              <input class="demo-input demo-target" id="component-search" type="search" placeholder="Search components">
+              <div class="target-row"><img class="demo-image demo-target" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234568ed'/%3E%3Cpath d='M13 13h15a8 8 0 0 1 0 16h-5m-10-16v22m0-12h14' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Playwright learning path illustration"><span>Accessible illustration with alt text</span></div>
+              <div><a class="text-link demo-target" href="#scenarios" title="Browse automation scenarios">Browse automation scenarios ↗</a></div>
+              <div class="target-row"><button class="demo-button" id="save-status-button" type="button">Save status</button><p class="demo-text demo-target" id="save-status-message" data-testid="save-status" role="status" aria-live="polite">Not saved yet.</p></div>
             </div>
           </div>
           <div class="panel">
             <div class="panel-head"><strong>Playwright inspector</strong><span class="result-pill">Locator output</span></div>
             <div class="console" aria-live="polite" aria-atomic="true" id="locator-console">
               <div class="console-title"><span class="console-dot"></span>Ready when you are</div>
-              <div class="console-line"><span class="subtle">// Pick a locator to see a match</span></div>
-              <div class="console-line"><span class="subtle">// This playground demonstrates the idea in the browser.</span></div>
+              <div class="console-line"><span class="subtle">// Select “Try locator” to see the matched element and usable locator.</span></div>
             </div>
+            <div class="dom-inspector"><strong>Matched HTML in this page</strong><pre id="matched-dom">&lt;!-- Select a locator to inspect its actual HTML element. --&gt;</pre></div>
           </div>
         </div>
       </section>
@@ -721,27 +729,29 @@ await expect(page.getByTestId('location-result'))
   <script>
     const locatorSpecs = {
       role: {
-        code: "page.getByRole('button', { name: 'Run accessibility check' })",
-        find: () => [...document.querySelectorAll('[data-demo-role="button"]')],
+        code: "page.getByRole('button', { name: 'Submit project' })",
+        find: () => [...document.querySelectorAll('#locator-project-form button[type="submit"]')],
         perform: element => element.click()
       },
       text: {
         code: "page.getByText('Ready to explore the component library.', { exact: true })",
-        find: () => [...document.querySelectorAll('[data-demo-text]')]
+        find: () => [...document.querySelectorAll('#locator-copy')].filter(element => element.textContent.trim() === "Ready to explore the component library.")
       },
       label: {
         code: "page.getByLabel('Project name')",
         find: () => [...document.querySelectorAll('label[for="demo-name"]')].map(label => document.getElementById(label.htmlFor)).filter(Boolean),
         perform: element => {
           element.value = "Playwright demo";
+          element.setAttribute("value", element.value);
           element.dispatchEvent(new Event("input", { bubbles: true }));
         }
       },
       placeholder: {
         code: "page.getByPlaceholder('Search components')",
-        find: () => [...document.querySelectorAll('[data-demo-placeholder]')],
+        find: () => [...document.querySelectorAll('input[placeholder="Search components"]')],
         perform: element => {
           element.value = "buttons";
+          element.setAttribute("value", element.value);
           element.dispatchEvent(new Event("input", { bubbles: true }));
         }
       },
@@ -757,25 +767,19 @@ await expect(page.getByTestId('location-result'))
       testid: {
         code: "page.getByTestId('save-status')",
         find: () => [...document.querySelectorAll('[data-testid="save-status"]')],
-        perform: () => document.querySelector("[data-demo-save]").click()
+        perform: () => document.getElementById("save-status-button").click()
       }
     };
 
     const consolePanel = document.getElementById("locator-console");
-    document.querySelector("[data-demo-role='button']").addEventListener("click", event => {
-      document.getElementById("role-result").textContent = "Accessibility check passed.";
-      event.currentTarget.dataset.completed = "true";
-      showToast("Demo test passed successfully.");
+    document.getElementById("locator-project-form").addEventListener("submit", event => {
+      event.preventDefault();
+      document.getElementById("role-result").textContent = "Project submitted successfully.";
+      showToast("Project submitted successfully.");
     });
-    document.querySelector("[data-demo-save]").addEventListener("click", () => {
+    document.getElementById("save-status-button").addEventListener("click", () => {
       document.getElementById("save-status-message").textContent = "Status saved successfully.";
       showToast("Status saved successfully.");
-    });
-    document.getElementById("demo-name").addEventListener("input", event => {
-      event.currentTarget.dataset.lastEdited = "true";
-    });
-    document.getElementById("component-search").addEventListener("input", event => {
-      event.currentTarget.dataset.searchValue = event.currentTarget.value;
     });
     const safeText = value => String(value).replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -793,7 +797,9 @@ await expect(page.getByTestId('location-result'))
       result.classList.add("pass");
       result.textContent = matches.length === 1 ? "1 match · passed" : `${matches.length} matches`;
       const matchedElement = matches[0];
+      document.querySelectorAll(".demo-target.is-inspected").forEach(element => element.classList.remove("is-inspected"));
       if (matchedElement && matches.length === 1) spec.perform?.(matchedElement);
+      if (matchedElement && matches.length === 1) matchedElement.classList.add("is-inspected");
       const description = matchedElement
         ? `<span class="success">✓ Matched ${safeText(matchedElement.tagName.toLowerCase())}${matchedElement.id ? `#${safeText(matchedElement.id)}` : ""}</span>`
         : '<span class="subtle">No element matched this locator.</span>';
@@ -802,6 +808,9 @@ await expect(page.getByTestId('location-result'))
         <div class="console-line">${description}</div>
         <div class="console-line"><span class="subtle">Matched elements: ${matches.length}</span></div>
         <div class="console-line"><span class="subtle">// In Playwright, locators auto-wait before actions and assertions.</span></div>`;
+      document.getElementById("matched-dom").textContent = matchedElement
+        ? matchedElement.outerHTML + (matchedElement instanceof HTMLInputElement ? `\n// Current input value: ${JSON.stringify(matchedElement.value)}` : "")
+        : "<!-- No matching element found. -->";
       if (matchedElement) {
         matchedElement.scrollIntoView({ behavior: "smooth", block: "center" });
         matchedElement.focus?.({ preventScroll: true });
